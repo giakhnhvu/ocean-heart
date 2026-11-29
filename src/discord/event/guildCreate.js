@@ -1,4 +1,4 @@
-import { cleanTempVoice, getAllTempVoice, createTempVoice } from '../../feature/tempVoice.js';
+import { cleanTempVoice } from '../../feature/tempVoice.js';
 import { cleanVoiceStates, updateVoiceState } from '../../service/voiceState.js';
 
 export async function guildCreate(data) {
