@@ -1,7 +1,17 @@
 {
+  "type": "module",
   "dependencies": {
     "@discordjs/rest": "^2.6.3",
     "@discordjs/ws": "^2.0.4",
-    "discord-api-types": "^0.38.60"
+    "discord-api-types": "^0.38.60",
+    "pg": "^8.23.1",
+    "redis": "^6.4.0",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  },
+  "scripts": {
+    "start": "NODE_ENV=production node --env-file=.env ./src/main.js"
   }
 }

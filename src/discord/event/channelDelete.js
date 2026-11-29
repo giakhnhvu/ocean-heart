@@ -1,0 +1,2 @@
+export function channelDelete(data) {
+}
