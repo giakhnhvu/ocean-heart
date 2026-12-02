@@ -10,7 +10,7 @@ export async function loadJson(path) {
     const data = await loadFile(path);
     return JSON.parse(data);
   } catch (error) {
-    logger.error(`Failed to load JSON file: ${path}`, error);
+    logger.error(`Failed to load JSON file: ${path}`, { error });
     return {};
   }
 }

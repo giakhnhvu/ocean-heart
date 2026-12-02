@@ -1,6 +1,9 @@
 import { cleanTempVoice } from '../../feature/tempVoice.js';
-import { cleanVoiceStates, updateVoiceState } from '../../service/voiceState.js';
+import { cleanVoiceStates, updateVoiceState } from '../../cache/voiceState.js';
 
+/**
+ * @param {Object<any>} data
+ */
 export async function guildCreate(data) {
   cleanTempVoice(data.channels);
   cleanVoiceStates();

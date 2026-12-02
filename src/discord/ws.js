@@ -25,7 +25,7 @@ export const ws = new WebSocketManager({
     GatewayIntentBits.GuildMessages,   GatewayIntentBits.GuildMessageReactions,
     GatewayIntentBits.MessageContent
   ].reduce((sum, num) => sum | num),
-  rest,
+  rest: rest,
   compression: CompressionMethod.ZlibNative
 });
 
@@ -39,14 +39,14 @@ ws.on(WebSocketShardEvents.Dispatch, async (event) => {
       case GatewayDispatchEvents.ChannelDelete:          channelDelete(event.d);    break;
     }
   } catch (error) {
-    logger.error('Dispatch Handler Error:', error);
+    logger.error('Dispatch Handler Error:', { error });
   }
 });
 
 ws.on(WebSocketShardEvents.Error, (error) => {
-  logger.error('WebSocket error:', error);
+  logger.error('WebSocket error:', { error });
 });
 
-ws.on(WebSocketShardEvents.Closed, (code) => {
-  logger.warn(`WebSocket closed with reason: ${GatewayCloseCodes[code]}`);
+ws.on(WebSocketShardEvents.Closed, (close) => {
+  logger.warn(`WebSocket closed with reason: ${GatewayCloseCodes[close]}`);
 });

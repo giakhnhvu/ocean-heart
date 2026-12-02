@@ -1,0 +1,73 @@
+services:
+  ocean-redis:
+    image: redis:8-trixie
+    container_name: ocean-redis
+    restart: unless-stopped
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    volumes:
+      - "./infrastructure/redis/redis.conf:/etc/redis/redis.conf:ro"
+      - "./infrastructure/redis/users.acl:/etc/redis/users.acl:ro"
+      - redis_data:/data
+    environment:
+      - REDISCLI_AUTH=${REDIS_PASS}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user ${REDIS_USER:-default} ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      - ocean-network
+
+
+  ocean-postgres:
+    image: postgres:18-trixie
+    container_name: ocean-postgres
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - ident_file=/etc/postgresql/pg_hba.conf
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASS}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - "./infrastructure/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro"
+      - "./infrastructure/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro"
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - ocean-network
+
+  ocean-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ocean-app
+    restart: unless-stopped
+    depends_on:
+      ocean-redis:
+        condition: service_healthy
+      ocean-postgres:
+        condition: service_healthy
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+    networks:
+      - ocean-network
+
+volumes:
+  redis_data:
+  postgres_data:
+
+networks:
+  ocean-network:
+    driver: bridge

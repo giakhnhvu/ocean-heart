@@ -2,22 +2,29 @@ import { logger } from '../common/logger.js';
 import { loadJson } from '../common/loadJson.js';
 import { deleteChannel, createChannel, moveMember } from '../discord/rest.js';
 import { ChannelType, PermissionFlagsBits } from 'discord-api-types/v10';
-import { getParticipants } from '../service/voiceState.js';
+import { getParticipants } from '../cache/voiceState.js';
 
-const triggerVoices = new Map(
-  Object.entries(
-    await loadJson('./config/tempVoice.json')
-  )
-);
+/**
+ * Initialization
+ */
+
+const triggerVoices = new Map();
 const tempVoice = new Map();
+
+for (const [channelId, parentId] of Object.entries(
+  await loadJson('./config/tempVoice.json')
+)) {
+  triggerVoices.set(channelId, parentId);
+}
 
 export function getAllTriggerVoices() {
   return new Map(triggerVoices);
 }
 
-/**
- * @param {string} channelId
- */
+export function deleteTriggerVoice(channelId) {
+  triggerVoices.delete(channelId);
+}
+
 export async function deleteTempVoice(channelId) {
   if (!tempVoice.has(channelId)) return;
   if (getParticipants(channelId).size) return;
@@ -25,18 +32,27 @@ export async function deleteTempVoice(channelId) {
   try {
     await deleteChannel(channelId, 'Auto Temp Voice Deletion');
   } catch (error) {
-    logger.error('Error deleting temp voice:', error);
+    logger.error('Error deleting temp voice:', { error });
     return;
   }
 
   tempVoice.delete(channelId);
 }
 
-/**
- * @param {Object<any>} data
- */
+export function getTempVoice(channelId) {
+  return tempVoice.has(channelId) ? { ...tempVoice.get(channelId) } : {};
+}
+
+export function getAllTempVoice() {
+  return new Map(tempVoice);
+}
+
+export function setTempVoiceOwner(channelId, userId) {
+  if (!tempVoice.has(channelId)) return;
+  tempVoice.get(channelId).ownerId = userId;
+}
+
 export async function createTempVoice(data) {
-  if (!triggerVoices.size) return;
   if (!triggerVoices.has(data.channel_id)) return;
 
   let channel;
@@ -55,20 +71,16 @@ export async function createTempVoice(data) {
       }],
     }, 'Auto Temp Voice Creation');
   } catch (error) {
-    logger.error('Error creating temp voice:', error);
+    logger.error('Error creating temp voice:', { error });
     return;
   }
 
-  tempVoice.set(channel.id, {
-    ownerId: data.user_id,
-    hidden: false,
-    locked: false
-  });
+  setTempVoiceOwner(channel.id, data.user_id);
 
   try {
     await moveMember(data.guild_id, data.user_id, channel.id, 'Auto Temp Voice Creation');
   } catch (error) {
-    logger.error('Error moving member to temp voice:', error);
+    logger.error('Error moving member to temp voice:', { error });
   }
 
   setTimeout(async () => {
@@ -76,16 +88,6 @@ export async function createTempVoice(data) {
   }, 5_000);
 }
 
-/**
- * @returns {Map<string, Object<any>>}
- */
-export function getAllTempVoice() {
-  return new Map(tempVoice);
-}
-
-/**
- * @param {Array<Object<any>>} channels
- */
 export function cleanTempVoice(channels) {
   const voiceChannels = new Set(
     channels

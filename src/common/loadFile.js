@@ -7,9 +7,11 @@ import { readFile } from 'fs/promises';
  */
 export async function loadFile(path) {
   try {
-    return await readFile(path, 'utf8');
+    const data = await readFile(path, { encoding: 'utf8' });
+    logger.debug(`File loaded: ${path}`);
+    return data;
   } catch (error) {
-    logger.error(`Failed to load file: ${path}`, error);
+    logger.error(`Failed to load file: ${path}`, { error });
     return "";
   }
 }
