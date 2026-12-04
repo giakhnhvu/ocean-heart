@@ -1,26 +1,24 @@
-import { cleanTempVoice } from '../../feature/tempVoice.js';
-import { cleanVoiceStates, updateVoiceState } from '../../cache/voiceState.js';
+import { getAllTriggerVoices, deleteTriggerVoice, getAllTempVoices, deleteTempVoice } from '../../feature/tempVoice.js';
 
-/**
- * @param {Object<any>} data
- */
+
 export async function guildCreate(data) {
-  cleanTempVoice(data.channels);
-  cleanVoiceStates();
+  const voiceChannels = new Set(
+    data.channels
+      .filter(channel => channel.type === 2)
+      .map(channel => channel.id)
+  );
 
-  const bots = new Set();
-  for (const member of data.members)
-    if (member.user.bot)
-      bots.add(member.user.id);
+  const triggerVoices = getAllTriggerVoices();
+  if (triggerVoices.size)
+    for (const channelId of triggerVoices.keys()) {
+      if (voiceChannels.has(channelId)) continue;
+      deleteTriggerVoice(channelId);
+    }
 
-  for (const voiceState of data.voice_states) {
-    if (bots.has(voiceState.user_id)) continue;
-
-    updateVoiceState({
-      userId: voiceState.user_id,
-      channelId: voiceState.channel_id,
-      mute: voiceState.mute || voiceState.self_mute,
-      deaf: voiceState.deaf || voiceState.self_deaf
-    });
-  }
+  const tempVoices = getAllTempVoices();
+  if (tempVoices.size)
+    for (const channelId of tempVoices.keys()) {
+      if (voiceChannels.has(channelId)) continue;
+      await deleteTempVoice(channelId);
+    }
 }

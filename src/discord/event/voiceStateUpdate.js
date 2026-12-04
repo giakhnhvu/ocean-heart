@@ -1,25 +1,12 @@
-import { getVoiceState, updateVoiceState } from '../../cache/voiceState.js';
 import { createTempVoice, deleteTempVoice } from '../../feature/tempVoice.js';
 
-/**
- * @param {Object<any>} data
- */
-export async function voiceStateUpdate(data) {
-  if (data.member.user.bot) return;
+export async function voiceStateUpdate(oldState, newState) {
+  if (oldState.member.user.bot) return;
+  if (newState.channelId === oldState.channelId) return;
 
-  const oldVoiceState = getVoiceState(data.user_id);
-  const voiceState = {
-    userId: data.user_id,
-    channelId: data.channel_id,
-    mute: data.mute || data.self_mute,
-    deaf: data.deaf || data.self_deaf
-  };
+  if (newState.channelId)
+    await createTempVoice(newState);
 
-  updateVoiceState(voiceState);
-
-  if (voiceState.channelId)
-    await createTempVoice(data);
-
-  if (oldVoiceState.channelId)
-    await deleteTempVoice(oldVoiceState.channelId);
+  if (oldState.channelId)
+    await deleteTempVoice(oldState);
 }

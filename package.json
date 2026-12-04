@@ -1,9 +1,8 @@
 {
   "type": "module",
   "dependencies": {
-    "@discordjs/rest": "^2.6.3",
-    "@discordjs/ws": "^2.0.4",
-    "discord-api-types": "^0.38.60",
+    "discord-api-types": "^0.38.62",
+    "discord.js": "^14.28.1",
     "pg": "^8.23.1",
     "redis": "^6.4.0",
     "winston": "^3.19.0"
