@@ -1,9 +1,13 @@
-import { getAllTriggerVoices, deleteTriggerVoice, getAllTempVoices, deleteTempVoice } from '../../feature/tempVoice.js';
+import {
+  getAllTriggerVoices,
+  deleteTriggerVoice,
+  getAllTempVoices,
+  deleteTempVoiceEntry
+} from '../../feature/tempVoice.js';
 
-
-export async function guildCreate(data) {
+export async function guildCreate(guild) {
   const voiceChannels = new Set(
-    data.channels
+    guild.channels.cache
       .filter(channel => channel.type === 2)
       .map(channel => channel.id)
   );
@@ -19,6 +23,6 @@ export async function guildCreate(data) {
   if (tempVoices.size)
     for (const channelId of tempVoices.keys()) {
       if (voiceChannels.has(channelId)) continue;
-      await deleteTempVoice(channelId);
+      deleteTempVoiceEntry(channelId);
     }
 }

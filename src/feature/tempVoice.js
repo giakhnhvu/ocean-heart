@@ -24,6 +24,10 @@ export function getAllTempVoices() {
   return new Map(tempVoices);
 }
 
+export function deleteTempVoiceEntry(channelId) {
+  tempVoices.delete(channelId);
+}
+
 export async function deleteTempVoice(oldState) {
   const channelId = oldState.channelId;
   if (!tempVoices.has(channelId)) return;
@@ -43,7 +47,7 @@ export async function deleteTempVoice(oldState) {
     return;
   }
 
-  tempVoices.delete(channelId);
+  deleteTempVoiceEntry(channelId);
 }
 
 export async function createTempVoice(newState) {
@@ -69,7 +73,7 @@ export async function createTempVoice(newState) {
       logger.error('Error moving member to temp voice channel', { error });
       try {
         await channel.delete();
-        tempVoices.delete(channel.id);
+        deleteTempVoiceEntry(channel.id);
       } catch (error) {
         logger.error('Error deleting temp voice channel', { error });
       }
