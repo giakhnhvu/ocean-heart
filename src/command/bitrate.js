@@ -1,0 +1,45 @@
+import { logger } from '../common/logger.js';
+import {
+  checkTempVoiceOwnership
+} from '../feature/tempVoice/cache.js';
+import { EmbedBuilder } from 'discord.js';
+
+export async function bitrate(message, args) {
+  const isTempVoiceOwner = await checkTempVoiceOwnership(message);
+  if (!isTempVoiceOwner) return;
+
+  const newBitrate = Number(args[0]);
+  if (isNaN(newBitrate) || newBitrate < 8 || newBitrate > 384) {
+    await message.reply({
+      embeds: [
+        new EmbedBuilder()
+          .setDescription([
+            '> **Cách dùng:** `och {b/bitrate} {tốc độ}`',
+            '- Ví dụ:',
+            '> `och b 64`',
+            '> `och bitrate 64`',
+            '> Bitrate phòng sẽ được đổi thành **64** kbps.',
+            '- Lưu ý:',
+            '> Bitrate phòng chỉ được phép đặt trong khoảng 8-384 kbps.'
+          ].join('\n'))
+          .setColor(0xffff00)
+      ]
+    });
+    return;
+  }
+
+  try {
+    await message.channel.setBitrate(1000 * newBitrate);
+  } catch (error) {
+    logger.error('Failed to set bitrate', { error });
+    return;
+  }
+
+  await message.reply({
+    embeds: [
+      new EmbedBuilder()
+        .setDescription(`> Đã đổi bitrate thành: **${newBitrate}** kbps.`)
+        .setColor(0x00ff00)
+    ]
+  });
+}

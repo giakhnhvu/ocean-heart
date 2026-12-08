@@ -1,3 +1,4 @@
+import { bitrate } from "./bitrate.js";
 import { name } from './name.js';
 
 const prefixes = new Set();
@@ -21,6 +22,11 @@ export async function parser(message) {
   if (!command) return;
 
   switch (command.toLowerCase()) {
+    case 'b':
+    case 'bitrate':
+      await bitrate(message, args);
+      break;
+
     case 'n':
     case 'name':
       await name(message, args);

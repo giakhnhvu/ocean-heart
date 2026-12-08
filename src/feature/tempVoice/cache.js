@@ -1,6 +1,6 @@
 import { logger } from '../../common/logger.js';
 import { createRedisClient } from '../../database/redis.js';
-import { ChannelType } from 'discord.js';
+import { ChannelType, EmbedBuilder } from 'discord.js';
 
 const triggerVoices = new Map();
 const voicePrefs = createRedisClient(0);
@@ -63,13 +63,25 @@ export async function checkTempVoiceOwnership(message) {
       ? message.channel
       : message.member.voice.channel;
     if (!channel) {
-      await message.reply({ content: 'Bạn cần ở trong kênh tự tạo để có thể sử dụng lệnh' });
+      await message.reply({
+        embeds: [
+          new EmbedBuilder()
+            .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
+            .setColor(0xffff00)
+        ]
+      });
       return false;
     }
 
     const tempVoice = await getTempVoiceStates(channel.id);
     if (message.member.id !== tempVoice['ownerId']) {
-      await message.reply({ content: 'Bạn cần phải là chủ phòng để có thể sử dụng lệnh' });
+      await message.reply({
+        embeds: [
+          new EmbedBuilder()
+            .setDescription('> Bạn cần phải là chủ phòng để có thể sử dụng lệnh')
+            .setColor(0xff0000)
+        ]
+      });
       return false;
     }
   } catch (error) {
