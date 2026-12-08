@@ -11,7 +11,9 @@
     "@types/node": "^26.6.11"
   },
   "scripts": {
-    "predev": "docker compose up -d --wait ocean-redis ocean-postgres",
-    "dev": "NODE_ENV=development node --env-file=.env ./src/main.js"
+    "predev": "NODE_ENV=development docker compose up -d --build --wait",
+    "dev": "docker compose logs -f ocean-app",
+    "prestart": "NODE_ENV=production docker compose up -d --build --wait",
+    "start": "docker compose logs -f ocean-app"
   }
 }

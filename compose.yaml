@@ -1,6 +1,7 @@
 services:
   ocean-redis:
     image: redis:8-trixie
+    pull_policy: always
     container_name: ocean-redis
     restart: unless-stopped
     command: ["redis-server", "/etc/redis/redis.conf"]
@@ -22,6 +23,7 @@ services:
 
   ocean-postgres:
     image: postgres:18-trixie
+    pull_policy: always
     container_name: ocean-postgres
     restart: unless-stopped
     command:
@@ -29,7 +31,7 @@ services:
       - -c
       - config_file=/etc/postgresql/postgresql.conf
       - -c
-      - ident_file=/etc/postgresql/pg_hba.conf
+      - hba_file=/etc/postgresql/pg_hba.conf
     environment:
       - POSTGRES_PASSWORD=${POSTGRES_PASS}
       - POSTGRES_USER=${POSTGRES_USER}
@@ -52,12 +54,8 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: ocean-app
+    env_file: .env
     restart: unless-stopped
-    depends_on:
-      ocean-redis:
-        condition: service_healthy
-      ocean-postgres:
-        condition: service_healthy
     volumes:
       - ./config:/app/config
       - ./logs:/app/logs

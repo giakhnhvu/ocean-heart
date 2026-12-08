@@ -147,3 +147,5 @@
 #
 # For more information about ACL configuration please refer to
 # the Redis web site at https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/
+user default off
+user redis_user on >redis_pass ~* &* +@all

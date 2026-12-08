@@ -8,8 +8,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY ./src/ ./src
-COPY ./.env ./.env
 
 USER node
 
-CMD [ "node", "--env-file=.env", "./src/main.js" ]
+CMD [ "node", "./src/main.js" ]

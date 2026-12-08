@@ -1,7 +1,7 @@
 import { logger } from '../common/logger.js';
 import { createClient } from 'redis';
 
-export async function createRedisClient(database) {
+export function createRedisClient(database) {
   const redisClient = createClient({
     socket: {
       host: process.env.REDIS_HOST,
