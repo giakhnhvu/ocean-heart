@@ -1,5 +1,6 @@
 import { logger } from '../../common/logger.js';
 import { createRedisClient } from '../../database/redis.js';
+import { ChannelType } from 'discord.js';
 
 const triggerVoices = new Map();
 const voicePrefs = createRedisClient(0);
@@ -56,6 +57,29 @@ export async function getTempVoiceStates(channelId) {
   }
 }
 
+export async function checkTempVoiceOwnership(message) {
+  try {
+    const channel = message.channel.type === ChannelType.GuildVoice
+      ? message.channel
+      : message.member.voice.channel;
+    if (!channel) {
+      await message.reply({ content: 'Bạn cần ở trong kênh tự tạo để có thể sử dụng lệnh' });
+      return false;
+    }
+
+    const tempVoice = await getTempVoiceStates(channel.id);
+    if (message.member.id !== tempVoice['ownerId']) {
+      await message.reply({ content: 'Bạn cần phải là chủ phòng để có thể sử dụng lệnh' });
+      return false;
+    }
+  } catch (error) {
+    logger.error('Failed to send message', { error });
+    return false;
+  }
+
+  return true;
+}
+
 export async function getAllTempVoiceEntries() {
   const channels = new Set();
   try {
@@ -77,4 +101,3 @@ export async function deleteTempVoiceEntry(channelId) {
     logger.error('Failed to delete temp voice entry', { error });
   }
 }
-

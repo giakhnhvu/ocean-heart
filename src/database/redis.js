@@ -22,4 +22,3 @@ export function createRedisClient(database) {
 
   return redisClient;
 }
-

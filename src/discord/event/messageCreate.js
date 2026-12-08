@@ -1,3 +1,5 @@
+import { parser } from '../../command/parser.js';
+
 export async function messageCreate(message) {
-  if (message.author.bot) return;
+  await parser(message);
 }
