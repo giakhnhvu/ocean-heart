@@ -62,7 +62,9 @@ export async function checkTempVoiceOwnership(message) {
     const channel = message.channel.type === ChannelType.GuildVoice
       ? message.channel
       : message.member.voice.channel;
-    if (!channel) {
+
+    const tempVoice = await getTempVoiceStates(channel.id);
+    if (!tempVoice['ownerId']) {
       await message.reply({ embeds: [
         new EmbedBuilder()
           .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
@@ -71,7 +73,6 @@ export async function checkTempVoiceOwnership(message) {
       return false;
     }
 
-    const tempVoice = await getTempVoiceStates(channel.id);
     if (message.member.id !== tempVoice['ownerId']) {
       await message.reply({ embeds: [
         new EmbedBuilder()
