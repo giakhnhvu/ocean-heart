@@ -36,15 +36,11 @@ export async function name(message, args) {
     return;
   }
 
-  try {
-    await message.reply({
-      embeds: [
-        new EmbedBuilder()
-          .setDescription(`> Đã đổi tên phòng thành: **${newName}**.`)
-          .setColor(0x00ff00)
-      ]
-    });
-  } catch (error) {
-    logger.error('Failed to send message', { error });
-  }
+  await message.reply({
+    embeds: [
+      new EmbedBuilder()
+        .setDescription(`> Đã đổi tên phòng thành: **${newName}**.`)
+        .setColor(0x00ff00)
+    ]
+  }).catch(error => logger.error('Failed to send message', { error }));
 }

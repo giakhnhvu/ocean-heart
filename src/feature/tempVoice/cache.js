@@ -63,25 +63,21 @@ export async function checkTempVoiceOwnership(message) {
       ? message.channel
       : message.member.voice.channel;
     if (!channel) {
-      await message.reply({
-        embeds: [
-          new EmbedBuilder()
-            .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
-            .setColor(0xffff00)
-        ]
-      });
+      await message.reply({ embeds: [
+        new EmbedBuilder()
+          .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
+          .setColor(0xffff00)
+      ]}).catch(error => logger.error('Failed to send message', { error }));
       return false;
     }
 
     const tempVoice = await getTempVoiceStates(channel.id);
     if (message.member.id !== tempVoice['ownerId']) {
-      await message.reply({
-        embeds: [
-          new EmbedBuilder()
-            .setDescription('> Bạn cần phải là chủ phòng để có thể sử dụng lệnh')
-            .setColor(0xff0000)
-        ]
-      });
+      await message.reply({ embeds: [
+        new EmbedBuilder()
+          .setDescription('> Bạn cần phải là chủ phòng để có thể sử dụng lệnh')
+          .setColor(0xff0000)
+      ]}).catch(error => logger.error('Failed to send message', { error }));
       return false;
     }
   } catch (error) {

@@ -11,12 +11,12 @@
     "@types/node": "^26.6.11"
   },
   "scripts": {
-    "predev": "NODE_ENV=development docker compose up -d --build --wait",
-    "dev": "docker compose logs -f ocean-app",
-    "prestart": "NODE_ENV=production docker compose up -d --build --wait",
-    "start": "docker compose logs -f ocean-app",
-    "prerestart": "npm stop",
-    "restart": "npm start",
+    "dev": "NODE_ENV=development docker compose up -d --build --wait",
+    "postdev": "docker compose logs -f ocean-app",
+    "start": "NODE_ENV=production docker compose up -d --build --wait",
+    "poststart": "docker compose logs -f ocean-app",
+    "restart": "docker compose up -d --build --wait --force-recreate --no-deps ocean-app",
+    "postrestart": "docker compose logs -f ocean-app",
     "stop": "docker compose down"
   }
 }

@@ -1,7 +1,6 @@
 services:
   ocean-redis:
     image: redis:8-trixie
-    pull_policy: always
     container_name: ocean-redis
     restart: unless-stopped
     command: ["redis-server", "/etc/redis/redis.conf"]
@@ -23,7 +22,6 @@ services:
 
   ocean-postgres:
     image: postgres:18-trixie
-    pull_policy: always
     container_name: ocean-postgres
     restart: unless-stopped
     command:
@@ -55,7 +53,14 @@ services:
       dockerfile: Dockerfile
     container_name: ocean-app
     env_file: .env
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
     restart: unless-stopped
+    depends_on:
+      ocean-redis:
+        condition: service_healthy
+      ocean-postgres:
+        condition: service_healthy
     volumes:
       - ./config:/app/config
       - ./logs:/app/logs

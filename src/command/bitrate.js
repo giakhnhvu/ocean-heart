@@ -24,22 +24,20 @@ export async function bitrate(message, args) {
           ].join('\n'))
           .setColor(0xffff00)
       ]
-    });
+    }).catch(error => logger.error('Failed to send message', { error }));
     return;
   }
 
   try {
     await message.channel.setBitrate(1000 * newBitrate);
   } catch (error) {
-    logger.error('Failed to set bitrate', { error });
+    logger.error('Failed to set temp voice bitrate', { error });
     return;
   }
 
-  await message.reply({
-    embeds: [
-      new EmbedBuilder()
-        .setDescription(`> Đã đổi bitrate thành: **${newBitrate}** kbps.`)
-        .setColor(0x00ff00)
-    ]
-  });
+  await message.reply({ embeds: [
+    new EmbedBuilder()
+      .setDescription(`> Đã đổi bitrate thành: **${newBitrate}** kbps.`)
+      .setColor(0x00ff00)
+  ]}).catch(error => logger.error('Failed to send message', { error }));
 }
