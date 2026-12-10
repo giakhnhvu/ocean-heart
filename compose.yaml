@@ -17,7 +17,7 @@ services:
       retries: 5
       start_period: 5s
     networks:
-      - ocean-network
+      - ocean-backend
 
 
   ocean-postgres:
@@ -45,7 +45,7 @@ services:
       retries: 5
       start_period: 10s
     networks:
-      - ocean-network
+      - ocean-backend
 
   ocean-app:
     build:
@@ -65,12 +65,17 @@ services:
       - ./config:/app/config
       - ./logs:/app/logs
     networks:
-      - ocean-network
+      - ocean-backend
 
 volumes:
   redis_data:
   postgres_data:
 
 networks:
-  ocean-network:
+  ocean-backend:
+    name: ocean-backend
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+          gateway: 172.28.0.1

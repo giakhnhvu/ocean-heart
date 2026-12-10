@@ -25,7 +25,10 @@ export function deleteTriggerVoiceEntry(channelId) {
 
 export async function setVoicePref(userId, fields) {
   try {
-    await voicePrefs.hSet(userId, fields);
+    await voicePrefs.multi()
+      .hSet(userId, fields)
+      .expire(userId, 60 * 60 * 24 * 30)
+      .exec();
   } catch (error) {
     logger.error('Failed to set voice preference', { error });
   }
@@ -57,36 +60,44 @@ export async function getTempVoiceStates(channelId) {
   }
 }
 
+async function isInTempVoice(message) {
+  await message.reply({ embeds: [
+    new EmbedBuilder()
+      .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
+      .setColor(0xFFFF5C)
+  ]}).catch(error => logger.error('Failed to send message', { error }));
+}
+
+async function isTempVoiceOwner(message) {
+  await message.reply({ embeds: [
+    new EmbedBuilder()
+      .setDescription('> Bạn cần phải là chủ phòng để có thể sử dụng lệnh')
+      .setColor(0xFF5C5C)
+  ]}).catch(error => logger.error('Failed to send message', { error }));
+}
+
 export async function checkTempVoiceOwnership(message) {
-  try {
-    const channel = message.channel.type === ChannelType.GuildVoice
-      ? message.channel
-      : message.member.voice.channel;
+  const channel = message.channel.type === ChannelType.GuildVoice
+    ? message.channel
+    : message.member.voice.channel;
 
-    const tempVoice = await getTempVoiceStates(channel.id);
-    if (!tempVoice['ownerId']) {
-      await message.reply({ embeds: [
-        new EmbedBuilder()
-          .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
-          .setColor(0xffff00)
-      ]}).catch(error => logger.error('Failed to send message', { error }));
-      return false;
-    }
-
-    if (message.member.id !== tempVoice['ownerId']) {
-      await message.reply({ embeds: [
-        new EmbedBuilder()
-          .setDescription('> Bạn cần phải là chủ phòng để có thể sử dụng lệnh')
-          .setColor(0xff0000)
-      ]}).catch(error => logger.error('Failed to send message', { error }));
-      return false;
-    }
-  } catch (error) {
-    logger.error('Failed to send message', { error });
-    return false;
+  if (!channel) {
+    await isInTempVoice(message);
+    return;
   }
 
-  return true;
+  const tempVoice = await getTempVoiceStates(channel.id);
+  if (!tempVoice['ownerId']) {
+    await isInTempVoice(message);
+    return;
+  }
+
+  if (message.member.id !== tempVoice['ownerId']) {
+    await isTempVoiceOwner(message);
+    return;
+  }
+
+  return channel;
 }
 
 export async function getAllTempVoiceEntries() {

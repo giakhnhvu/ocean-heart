@@ -25,15 +25,16 @@ export async function createTempVoice(voiceState) {
       permissionOverwrites: [{
         id: voiceState.guild.id,
         deny: (
-          voicePref['hidden'] === 'true'
+          voicePref['hidden']
             ? PermissionFlagsBits.ViewChannel
             : 0n
         ) | (
-          voicePref['locked'] === 'true'
-            ? PermissionFlagsBits.Connect |
-            PermissionFlagsBits.SendMessages |
-            PermissionFlagsBits.SendMessagesInThreads
-            : 0n
+          voicePref['locked']
+            ? (
+              PermissionFlagsBits.Connect |
+              PermissionFlagsBits.SendMessages |
+              PermissionFlagsBits.SendMessagesInThreads
+            ) : 0n
         ),
       }, {
         id: voiceState.member.id,
@@ -52,8 +53,8 @@ export async function createTempVoice(voiceState) {
 
   await setTempVoiceState(channel.id, {
     ownerId: voiceState.member.id,
-    hidden: 'false',
-    locked: 'false'
+    hidden: voicePref['hidden'] === 'true',
+    locked: voicePref['locked'] === 'true'
   });
 
   try {

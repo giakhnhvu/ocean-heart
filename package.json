@@ -15,7 +15,7 @@
     "postdev": "docker compose logs -f ocean-app",
     "start": "NODE_ENV=production docker compose up -d --build --wait",
     "poststart": "docker compose logs -f ocean-app",
-    "restart": "docker compose up -d --build --wait --force-recreate --no-deps ocean-app",
+    "restart": "NODE_ENV=production docker compose up -d --build --wait --force-recreate --no-deps ocean-app",
     "postrestart": "docker compose logs -f ocean-app",
     "stop": "docker compose down"
   }
