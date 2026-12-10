@@ -5,8 +5,8 @@ services:
     restart: unless-stopped
     command: ["redis-server", "/etc/redis/redis.conf"]
     volumes:
-      - "./infrastructure/redis/redis.conf:/etc/redis/redis.conf:ro"
-      - "./infrastructure/redis/users.acl:/etc/redis/users.acl:ro"
+      - "./infra/redis/redis.conf:/etc/redis/redis.conf:ro"
+      - "./infra/redis/users.acl:/etc/redis/users.acl:ro"
       - redis_data:/data
     environment:
       - REDISCLI_AUTH=${REDIS_PASS}
@@ -35,8 +35,8 @@ services:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_DB=${POSTGRES_DB}
     volumes:
-      - "./infrastructure/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro"
-      - "./infrastructure/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro"
+      - "./infra/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro"
+      - "./infra/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro"
       - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -57,8 +57,6 @@ services:
       - NODE_ENV=${NODE_ENV:-development}
     restart: unless-stopped
     depends_on:
-      ocean-redis:
-        condition: service_healthy
       ocean-postgres:
         condition: service_healthy
     volumes:

@@ -10,7 +10,7 @@ export async function name(message, args) {
   if (!tempVoice) return;
 
   const newName = args.join(' ');
-  if (newName.length === 0 || newName.length > 100) {
+  if (newName.length < 1 || newName.length > 100) {
     await message.reply({ embeds: [
       new EmbedBuilder()
         .setDescription([
