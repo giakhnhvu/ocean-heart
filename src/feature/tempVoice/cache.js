@@ -45,6 +45,10 @@ export async function getVoicePref(userId) {
 
 export async function setTempVoiceState(channelId, fields) {
   try {
+    for (const [ field, value ] of Object.entries(fields)) {
+      fields[field] = String(value);
+    }
+
     await tempVoices.hSet(channelId, fields);
   } catch (error) {
     logger.error('Failed to set temp voice state', { error });
