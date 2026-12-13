@@ -20,7 +20,7 @@ export async function info(message) {
   await message.reply({ embeds: [
     new EmbedBuilder()
       .setDescription([
-        '# **Thông tin phòng**',
+        '## **Thông tin phòng**',
         `> **Chủ phòng:** <@${tempVoice['ownerId']}>`,
         `> **Trạng thái:** ${tempVoice['hidden'] === 'true' ? 'Ẩn' : 'Hiện'}/${tempVoice['locked'] === 'true' ? 'Khóa' : 'Mở'}`,
         `> **Tạo cách đây:** <t:${Math.floor(channel['createdAt'].getTime() / 1000)}>`
