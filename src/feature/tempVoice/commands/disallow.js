@@ -33,7 +33,7 @@ export async function disallow(message, args) {
       SendMessagesInThreads: false,
     })
   } catch (error) {
-    logger.error('Failed to allow user to show temp voice', { error });
+    logger.error('Failed to disallow user to temp voice', { error });
     return;
   }
 
