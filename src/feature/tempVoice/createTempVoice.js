@@ -1,4 +1,4 @@
-import { logger } from '../../common/logger.js';
+import { logger } from '../../shared/logger.js';
 import {
   getTriggerVoiceEntry,
   getVoicePref,

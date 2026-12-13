@@ -1,4 +1,4 @@
-import { logger } from '../common/logger.js';
+import { logger } from '../shared/logger.js';
 import { createClient } from 'redis';
 
 export function createRedisClient(database) {

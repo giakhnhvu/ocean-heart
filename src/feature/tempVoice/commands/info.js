@@ -1,5 +1,5 @@
-import { logger } from '../common/logger.js';
-import { getTempVoiceStates } from "../feature/tempVoice/cache.js";
+import { logger } from '../../../shared/logger.js';
+import { getTempVoiceStates } from "../cache.js";
 import { ChannelType, EmbedBuilder } from 'discord.js';
 
 export async function info(message) {

@@ -1,11 +1,11 @@
-import { bitrate } from "./bitrate.js";
-import { hide } from './hide.js';
-import { info } from './info.js';
-import { limit } from './limit.js';
-import { lock } from './lock.js';
-import { name } from './name.js';
-import { show } from './show.js';
-import { unlock } from './unlock.js';
+import { bitrate } from "../feature/tempVoice/commands/bitrate.js";
+import { hide } from '../feature/tempVoice/commands/hide.js';
+import { info } from '../feature/tempVoice/commands/info.js';
+import { limit } from '../feature/tempVoice/commands/limit.js';
+import { lock } from '../feature/tempVoice/commands/lock.js';
+import { name } from '../feature/tempVoice/commands/name.js';
+import { show } from '../feature/tempVoice/commands/show.js';
+import { unlock } from '../feature/tempVoice/commands/unlock.js';
 
 const prefixes = new Set();
 

@@ -1,8 +1,8 @@
-import { logger } from '../common/logger.js';
+import { logger } from '../../../shared/logger.js';
 import {
   checkTempVoiceOwnership,
   setVoicePref
-} from '../feature/tempVoice/cache.js';
+} from '../cache.js';
 import { EmbedBuilder } from 'discord.js';
 
 export async function name(message, args) {

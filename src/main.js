@@ -1,4 +1,4 @@
-import { loadJson } from './common/loadJson.js';
+import { loadJson } from './shared/loadJson.js';
 import { addPrefix } from './command/parser.js';
 import { addTriggerVoiceEntry } from './feature/tempVoice/cache.js';
 import { client } from './discord/client.js';
