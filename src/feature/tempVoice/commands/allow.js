@@ -18,13 +18,13 @@ export async function allow(message, args) {
           '> Thành viên <@1513994973325033633> sẽ có thể nhìn thấy và tham gia phòng.'
         ].join('\n'))
         .setColor(0xFFFF5C)
-    ]}).catch();
+    ]}).catch(error => logger.error('Failed to send message', { error }));
     return
   }
 
   try {
     await tempVoice.permissionOverwrites.edit(targetId, {
-      ViewChannel: false,
+      ViewChannel: true,
       Connect: true,
       SendMessages: true,
       SendMessagesInThreads: true,
