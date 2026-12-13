@@ -1,12 +1,12 @@
-import { Client, Options, Events } from 'discord.js';
+import { Client, Events } from 'discord.js';
 import { GatewayIntentBits } from 'discord-api-types/v10';
 
-import { ready } from './event/ready.js';
-import { guildCreate } from "./event/guildCreate.js";
-import { voiceStateUpdate } from './event/voiceStateUpdate.js';
-import { interactionCreate } from './event/interactionCreate.js';
-import { channelDelete } from './event/channelDelete.js';
-import { messageCreate } from './event/messageCreate.js';
+import { ready } from './events/ready.js';
+import { guildCreate } from "./events/guildCreate.js";
+import { voiceStateUpdate } from './events/voiceStateUpdate.js';
+import { interactionCreate } from './events/interactionCreate.js';
+import { channelDelete } from './events/channelDelete.js';
+import { messageCreate } from './events/messageCreate.js';
 
 export const client = new Client({
   intents: (

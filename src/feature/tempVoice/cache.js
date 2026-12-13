@@ -32,8 +32,10 @@ export function deleteTriggerVoiceEntry(channelId) {
 export async function setVoicePref(userId, fields) {
   try {
     await hSet(voicePrefs, userId, fields, 60 * 60 * 24 * 7);
+    return true;
   } catch (error) {
     logger.error('Failed to set voice preference', { error });
+    return false;
   }
 }
 
@@ -49,8 +51,10 @@ export async function getVoicePref(userId) {
 export async function setTempVoiceState(channelId, fields) {
   try {
     await hSet(tempVoices, channelId, fields);
+    return true;
   } catch (error) {
     logger.error('Failed to set temp voice state', { error });
+    return false;
   }
 }
 
