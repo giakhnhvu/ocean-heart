@@ -1,5 +1,6 @@
 import { allow } from '../feature/tempVoice/commands/allow.js';
 import { bitrate } from '../feature/tempVoice/commands/bitrate.js';
+import { disallow } from '../feature/tempVoice/commands/disallow.js';
 import { hide } from '../feature/tempVoice/commands/hide.js';
 import { info } from '../feature/tempVoice/commands/info.js';
 import { limit } from '../feature/tempVoice/commands/limit.js';
@@ -7,6 +8,7 @@ import { lock } from '../feature/tempVoice/commands/lock.js';
 import { name } from '../feature/tempVoice/commands/name.js';
 import { show } from '../feature/tempVoice/commands/show.js';
 import { unlock } from '../feature/tempVoice/commands/unlock.js';
+import {allowrole} from "../feature/tempVoice/commands/allowrole.js";
 
 const prefixes = new Set();
 
@@ -33,14 +35,16 @@ export async function parser(message) {
   if (!command) return;
 
   switch (command.toLowerCase()) {
-    case 'a':  case 'allow':   await allow(message, args);   break;
-    case 'b':  case 'bitrate': await bitrate(message, args); break;
-    case 'h':  case 'hide':    await hide(message);          break;
-    case 'i':  case 'info':    await info(message);          break;
-    case 'l':  case 'lock':    await lock(message);          break;
-    case 'lm': case 'limit':   await limit(message, args);   break;
-    case 'n':  case 'name':    await name(message, args);    break;
-    case 's':  case 'show':    await show(message);          break;
-    case 'u':  case 'unlock':  await unlock(message);        break;
+    case 'a':  case 'allow':     await allow(message, args);     break;
+    case 'ar': case 'allowrole': await allowrole(message, args); break;
+    case 'b':  case 'bitrate':   await bitrate(message, args);   break;
+    case 'd':  case 'disallow':  await disallow(message, args);  break;
+    case 'h':  case 'hide':      await hide(message);            break;
+    case 'i':  case 'info':      await info(message);            break;
+    case 'l':  case 'lock':      await lock(message);            break;
+    case 'lm': case 'limit':     await limit(message, args);     break;
+    case 'n':  case 'name':      await name(message, args);      break;
+    case 's':  case 'show':      await show(message);            break;
+    case 'u':  case 'unlock':    await unlock(message);          break;
   }
 }

@@ -14,11 +14,14 @@ export async function disallow(message, args) {
           '> **Cách dùng:** `och {d/disallow} {@user/id}`',
           '- Ví dụ:',
           '> `och a 1513994973325033633`',
-          '> `och allow <@1513994973325033633>`',
+          '> `och allow` <@1513994973325033633>',
           '> Thành viên <@1513994973325033633> sẽ không thể nhìn thấy hoặc tham gia phòng.'
         ].join('\n'))
         .setColor(0xFFFF5C)
-    ]}).catch(error => logger.error('Failed to send message', { error }));
+    ], allowedMentions: {
+      parse: [],
+      repliedUser: true
+    }}).catch(error => logger.error('Failed to send message', { error }));
     return
   }
 
@@ -38,5 +41,8 @@ export async function disallow(message, args) {
     new EmbedBuilder()
       .setDescription(`> Đã cấm <@${targetId}> khỏi phòng.`)
       .setColor(0x5CFF5C)
-  ]}).catch(error => logger.error('Failed to send message', { error }));
+  ], allowedMentions: {
+    parse: [],
+    repliedUser: true
+  }}).catch(error => logger.error('Failed to send message', { error }));
 }

@@ -14,11 +14,14 @@ export async function allow(message, args) {
           '> **Cách dùng:** `och {a/allow} {@user/id}`',
           '- Ví dụ:',
           '> `och a 1513994973325033633`',
-          '> `och allow <@1513994973325033633>`',
+          '> `och allow` <@1513994973325033633>',
           '> Thành viên <@1513994973325033633> sẽ có thể nhìn thấy và tham gia phòng.'
         ].join('\n'))
         .setColor(0xFFFF5C)
-    ]}).catch(error => logger.error('Failed to send message', { error }));
+    ], allowedMentions: {
+      parse: [],
+      repliedUser: true
+    }}).catch(error => logger.error('Failed to send message', { error }));
     return
   }
 
@@ -30,13 +33,16 @@ export async function allow(message, args) {
       SendMessagesInThreads: true,
     })
   } catch (error) {
-    logger.error('Failed to allow user to show temp voice', { error });
+    logger.error('Failed to allow user to temp voice', { error });
     return;
   }
 
   await message.reply({ embeds: [
-      new EmbedBuilder()
-        .setDescription(`> Đã cho phép <@${targetId}> vào phòng.`)
-        .setColor(0x5CFF5C)
-    ]}).catch(error => logger.error('Failed to send message', { error }));
+    new EmbedBuilder()
+      .setDescription(`> Đã cho phép <@${targetId}> vào phòng.`)
+      .setColor(0x5CFF5C)
+  ], allowedMentions: {
+    parse: [],
+    repliedUser: true
+  }}).catch(error => logger.error('Failed to send message', { error }));
 }
