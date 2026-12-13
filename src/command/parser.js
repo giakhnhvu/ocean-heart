@@ -1,4 +1,5 @@
-import { bitrate } from "../feature/tempVoice/commands/bitrate.js";
+import { allow } from '../feature/tempVoice/commands/allow.js';
+import { bitrate } from '../feature/tempVoice/commands/bitrate.js';
 import { hide } from '../feature/tempVoice/commands/hide.js';
 import { info } from '../feature/tempVoice/commands/info.js';
 import { limit } from '../feature/tempVoice/commands/limit.js';
@@ -32,6 +33,7 @@ export async function parser(message) {
   if (!command) return;
 
   switch (command.toLowerCase()) {
+    case 'a':  case 'allow':   await allow(message, args);   break;
     case 'b':  case 'bitrate': await bitrate(message, args); break;
     case 'h':  case 'hide':    await hide(message);          break;
     case 'i':  case 'info':    await info(message);          break;
