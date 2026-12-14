@@ -1,10 +1,10 @@
 const reactions = new Map();
 
-export function addReaction(channelId, reaction) {
+export function setReactEntry(channelId, reaction) {
   reactions.set(channelId, reaction);
 }
 
-export function removeReaction(channelId) {
+export function removeReactEntry(channelId) {
   reactions.delete(channelId);
 }
 
