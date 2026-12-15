@@ -1,0 +1,19 @@
+name: Runner Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Check runner
+        run: |
+          Write-Host "Runner is working."
+
+      - name: Check Docker
+        run: docker version
+
+      - name: Check Docker Compose
+        run: docker compose version
