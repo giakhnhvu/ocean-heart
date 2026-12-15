@@ -1,0 +1,35 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Windows, X64]
+
+    defaults:
+      run:
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+
+    steps:
+      - name: Update production repository
+        working-directory: E:\App\ocean-heart
+        run: |
+          git fetch origin main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          git reset --hard origin/main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Deploy containers
+        working-directory: E:\App\ocean-heart
+        run: |
+          docker compose up -d --build --wait
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
