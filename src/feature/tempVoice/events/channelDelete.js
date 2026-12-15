@@ -4,7 +4,7 @@ import {
 } from '../cache.js';
 import { ChannelType } from 'discord.js';
 
-export async function tempVoice(channel) {
+export async function handleTempVoiceChannelDelete(channel) {
   if (channel.type !== ChannelType.GuildVoice) return;
 
   deleteTriggerVoiceEntry(channel.id);

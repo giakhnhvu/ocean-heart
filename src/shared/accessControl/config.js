@@ -8,6 +8,11 @@ export function removeWeight(roleId) {
   roleWeights.delete(roleId);
 }
 
-export function getWeight(roleId) {
-  return roleWeights.get(roleId);
+export function getUserWeight(member) {
+  return Math.max(
+    0,
+    ...member.roles.cache.map(role =>
+      roleWeights.get(role.id) ?? 0
+    )
+  )
 }

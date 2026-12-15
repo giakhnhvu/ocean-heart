@@ -1,7 +1,7 @@
 import { createTempVoice } from '../createTempVoice.js';
 import { deleteTempVoice } from '..//deleteTempVoice.js';
 
-export async function tempVoice(oldState, newState) {
+export async function handleTempVoiceVoiceStateUpdate(oldState, newState) {
   if (oldState.member.user.bot) return;
   if (newState.channel?.id === oldState.channel?.id) return;
 

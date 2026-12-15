@@ -1,5 +1,5 @@
-import { tempVoice } from '../../feature/tempVoice/events/voiceStateUpdate.js'
+import { handleTempVoiceVoiceStateUpdate } from '../../feature/tempVoice/events/voiceStateUpdate.js'
 
 export async function voiceStateUpdate(oldState, newState) {
-  await tempVoice(oldState, newState);
+  await handleTempVoiceVoiceStateUpdate(oldState, newState);
 }

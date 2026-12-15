@@ -1,5 +1,5 @@
 import { react } from '../react.js';
 
-export async function autoReact(message) {
+export async function handleAutoReactMessageCreate(message) {
   await react(message);
 }
