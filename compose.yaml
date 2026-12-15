@@ -48,6 +48,7 @@ services:
       - ocean-backend
 
   ocean-app:
+    image: ocean-app:${IMAGE_TAG:-local}
     build:
       context: .
       dockerfile: Dockerfile
