@@ -51,8 +51,6 @@ services:
     image: ghcr.io/giakhnhvu/ocean-heart:${IMAGE_TAG:-latest}
     container_name: ocean-app
     env_file: ./app.env
-    environment:
-      - NODE_ENV=${NODE_ENV:-production}
     restart: unless-stopped
     depends_on:
       ocean-redis:
