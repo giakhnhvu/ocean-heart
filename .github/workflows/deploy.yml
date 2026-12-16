@@ -34,20 +34,24 @@ jobs:
       - name: Capture previous image
         working-directory: E:\App\ocean-heart
         run: |
-          $previousId = docker inspect ocean-app --format '{{.Image}}' 2>$null
-
+          $containerExists = docker inspect ocean-app 2>$null
+          
           if ($LASTEXITCODE -eq 0) {
-            docker tag $previousId ocean-app:rollback
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-            Write-Host "Preserved previous image: $previousId"
+            docker commit ocean-app ocean-app:rollback
+            
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+            
+            Write-Host "Preserved previous container as rollback image."
             "HAS_PREVIOUS_IMAGE=true" >> $env:GITHUB_ENV
           } else {
             Write-Host "No existing app container. First deployment."
             "HAS_PREVIOUS_IMAGE=false" >> $env:GITHUB_ENV
           }
 
-      - name: Deploy containers
+
+- name: Deploy containers
         working-directory: E:\App\ocean-heart
         run: |
           $env:IMAGE_TAG = "${{ github.sha }}"
