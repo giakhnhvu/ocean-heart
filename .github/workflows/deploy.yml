@@ -1,12 +1,16 @@
-name: Deploy
+
+name: Deploy Production
 
 on:
-  push:
+  workflow_run:
+    workflows:
+      - Publish Docker Image
+    types:
+      - completed
     branches:
       - main
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: production
@@ -14,71 +18,63 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: [self-hosted, Windows, X64]
-
-    defaults:
-      run:
-        shell: powershell -ExecutionPolicy Bypass -File {0}
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: [self-hosted, Linux, X64]
 
     steps:
-      - name: Update production repository
-        working-directory: E:\App\ocean-heart
-        run: |
-          git fetch origin main
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-          git reset --hard origin/main
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
       - name: Capture previous image
-        working-directory: E:\App\ocean-heart
+        shell: bash
         run: |
-          $containerExists = docker inspect ocean-app 2>$null
-          
-          if ($LASTEXITCODE -eq 0) {
-            docker commit ocean-app ocean-app:rollback
-            
-            if ($LASTEXITCODE -ne 0) {
-              exit $LASTEXITCODE
-            }
-            
-            Write-Host "Preserved previous container as rollback image."
-            "HAS_PREVIOUS_IMAGE=true" >> $env:GITHUB_ENV
-          } else {
-            Write-Host "No existing app container. First deployment."
-            "HAS_PREVIOUS_IMAGE=false" >> $env:GITHUB_ENV
-          }
+          if docker inspect ocean-app >/dev/null 2>&1; then
+            PREVIOUS_IMAGE_ID=$(docker inspect ocean-app --format '{{.Image}}')
 
+            echo "HAS_PREVIOUS_IMAGE=true" >> "$GITHUB_ENV"
+            echo "PREVIOUS_IMAGE_ID=$PREVIOUS_IMAGE_ID" >> "$GITHUB_ENV"
 
-      - name: Deploy containers
-        working-directory: E:\App\ocean-heart
+            echo "Previous image: $PREVIOUS_IMAGE_ID"
+          else
+            echo "HAS_PREVIOUS_IMAGE=false" >> "$GITHUB_ENV"
+            echo "First deployment. No previous image."
+          fi
+
+      - name: Pull published image
+        shell: bash
+        env:
+          IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha }}
+        working-directory: /opt/ocean-heart
         run: |
-          $env:IMAGE_TAG = "${{ github.sha }}"
-          docker compose up -d --build --wait
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          echo "Deploying image tag: $IMAGE_TAG"
+          docker compose pull ocean-app
 
-      - name: Verify application
-        working-directory: E:\App\ocean-heart
+      - name: Deploy application
+        shell: bash
+        env:
+          IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha }}
+        working-directory: /opt/ocean-heart
         run: |
-          $status = docker inspect ocean-app --format '{{.State.Status}}'
-          Write-Host "App container status: $status"
+          docker compose up -d --no-build --wait ocean-app
 
-          if ($status -ne "running") {
-            Write-Error "App is not running!"
+          STATUS=$(docker inspect ocean-app --format '{{.State.Status}}')
+
+          if [ "$STATUS" != "running" ]; then
+            echo "Application failed to start."
             exit 1
-          }
+          fi
+
+          echo "Application is running."
 
       - name: Rollback on failure
         if: failure() && env.HAS_PREVIOUS_IMAGE == 'true'
-        working-directory: E:\App\ocean-heart
+        shell: bash
+        working-directory: /opt/ocean-heart
         run: |
-          Write-Host "Rolling back to ocean-app:rollback"
-          
-          $env:IMAGE_TAG = "rollback"
-          
-          docker compose up -d --no-build --no-deps --wait ocean-app
-          
-          if ($LASTEXITCODE -ne 0) {
-            Write-Error "Rollback failed!"
-            exit $LASTEXITCODE
-          }
+          echo "Restoring previous application image..."
+
+          docker image tag \
+            "$PREVIOUS_IMAGE_ID" \
+            ghcr.io/giakhnhvu/ocean-heart:rollback
+
+          IMAGE_TAG=rollback docker compose up \
+            -d --no-build --no-deps --wait ocean-app
+
+          echo "Rollback completed."
