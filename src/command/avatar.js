@@ -2,25 +2,44 @@ import { logger } from '../shared/logger.js';
 import { EmbedBuilder } from 'discord.js';
 
 export async function avatar(message, args) {
-  const targetId = args[0]?.replace(/<@!?|>/g, '');
+  const targetId = args[0]?.replace(/[<@!>]/g, '');
+  let avatar = null;
 
-  const member = targetId
-    ? message.guild.members.cache.get(targetId)
-    : message.member;
-  const user = targetId
-    ? message.guild.members.cache.get(targetId)
-    : message.user;
+  if (targetId) {
+    const member = message.guild.members.cache.get(targetId);
 
-  const avatar = member?.avatar
-    ? member.displayAvatarURL({ size: 4096, extension: "png" })
-    : user.displayAvatarURL({ size: 4096, extension: "png" });
+    if (member?.avatar) {
+      avatar = member.displayAvatarURL({ size: 4096, extension: 'png' });
+    } else {
+      const user = member?.user ?? await message.client.users.fetch(targetId)
+        .catch(error =>
+          logger.error('Failed to fetch user avatar', { error })
+        );
 
-  await message.reply({ embeds: [
-    new EmbedBuilder()
-      .setImage(avatar)
-      .setColor(0xFFFF5C)
-  ], allowedMentions: {
-    parse: [],
-    repliedUser: true
-  }}).catch(error => logger.error('Failed to send message', { error }));
+      if (user?.avatar)
+        avatar = user.displayAvatarURL({ size: 4096, extension: 'png' });
+    }
+  } else {
+    const member = message.member;
+    const user = message.author;
+
+    if (member?.avatar) {
+      avatar = member.displayAvatarURL({ size: 4096, extension: 'png' });
+    } else if (user.avatar) {
+      avatar = user.displayAvatarURL({ size: 4096, extension: 'png' });
+    }
+  }
+
+  const embed = new EmbedBuilder()
+    .setColor(0x6495ED);
+
+  if (avatar) embed.setImage(avatar);
+
+  await message.reply({
+    embeds: [embed],
+    allowedMentions: {
+      parse: [],
+      repliedUser: true
+    }
+  }).catch(error => logger.error('Failed to send message', { error }));
 }
