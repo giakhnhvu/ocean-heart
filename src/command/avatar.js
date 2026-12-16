@@ -74,8 +74,7 @@ export async function avatar(message, args) {
         lastSelected === 'avatar_type'
           ? ButtonStyle.Primary
           : ButtonStyle.Secondary
-      )
-      .setDisabled(!member?.avatar),
+      ),
 
     new ButtonBuilder()
       .setCustomId('image_type')
