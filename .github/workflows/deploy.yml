@@ -50,7 +50,7 @@ jobs:
           }
 
 
-- name: Deploy containers
+      - name: Deploy containers
         working-directory: E:\App\ocean-heart
         run: |
           $env:IMAGE_TAG = "${{ github.sha }}"
