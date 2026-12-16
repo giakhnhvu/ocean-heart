@@ -1,3 +1,5 @@
+import { avatar } from './avatar.js';
+
 import { allow } from '../feature/tempVoice/commands/allow.js';
 import { allowrole } from '../feature/tempVoice/commands/allowrole.js';
 import { bitrate } from '../feature/tempVoice/commands/bitrate.js';
@@ -38,6 +40,7 @@ export async function parser(message) {
   switch (command.toLowerCase()) {
     case 'a':  case 'allow':        await allow(message, args);        break;
     case 'ar': case 'allowrole':    await allowrole(message, args);    break;
+    case 'av': case 'avatar':       await avatar(message, args);       break;
     case 'b':  case 'bitrate':      await bitrate(message, args);      break;
     case 'd':  case 'disallow':     await disallow(message, args);     break;
     case 'dr': case 'disallowrole': await disallowrole(message, args); break;
