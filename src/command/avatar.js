@@ -9,14 +9,25 @@ import {
 export async function avatar(message, args) {
   const targetId = args[0]?.replace(/[<@!>]/g, '');
 
-  const member = targetId
-    ? message.guild.members.cache.get(targetId)
+  let member = targetId
+    ? message.guild?.members.cache.get(targetId)
     : message.member;
+
+  if (targetId && message.guild && !member) {
+    member = await message.guild.members.fetch(targetId)
+      .catch(error => {
+        logger.error('Failed to fetch member:', { error });
+        return null;
+      });
+  }
 
   let user = member?.user ?? (
     targetId
       ? await message.client.users.fetch(targetId)
-        .catch(error => logger.error('Failed to fetch user:', { error }))
+        .catch(error => {
+          logger.error('Failed to fetch user:', { error });
+          return null;
+        })
       : message.author
   );
 
@@ -24,36 +35,20 @@ export async function avatar(message, args) {
 
   let avatarType = 'global';
   let imageType = 'avatar';
-  let lastSelected = 'image_type';
+  let lastSelected = null;
 
   const getImage = () => {
-    if (imageType === 'banner') {
-      if (avatarType === 'server' && member?.banner) {
-        return member.bannerURL({
-          size: 4096,
-          extension: 'png'
-        });
-      }
-
-      return user.bannerURL({
-        size: 4096,
-        extension: 'png'
-      });
+    if (avatarType === 'server' && member) {
+      return imageType === 'banner'
+        ? member.bannerURL({ size: 4096, extension: 'png' })
+        ?? user.bannerURL({ size: 4096, extension: 'png' })
+        : member.avatarURL({ size: 4096, extension: 'png' })
+        ?? user.avatarURL({ size: 4096, extension: 'png' });
     }
 
-    if (avatarType === 'server' && member?.avatar) {
-      return member.displayAvatarURL({
-        size: 4096,
-        extension: 'png'
-      });
-    }
-
-    return user.avatar
-      ? user.displayAvatarURL({
-        size: 4096,
-        extension: 'png'
-      })
-      : null;
+    return imageType === 'banner'
+      ? user.bannerURL({ size: 4096, extension: 'png' })
+      : user.avatarURL({ size: 4096, extension: 'png' });
   };
 
   const getEmbed = () => {
@@ -94,7 +89,7 @@ export async function avatar(message, args) {
       repliedUser: true
     }
   }).catch(error => {
-    logger.error('Failed to send message', { error });
+    logger.error('Failed to send message:', { error });
     return null;
   });
 
@@ -117,16 +112,23 @@ export async function avatar(message, args) {
     }
 
     if (interaction.customId === 'image_type') {
-      if (!user.banner) {
-        user = await message.client.users.fetch(user.id, {
-          force: true
-        }).catch(error => {
+      imageType = imageType === 'avatar' ? 'banner' : 'avatar';
+
+      if (imageType === 'banner') {
+        if (avatarType === 'server' && member) {
+          member = await member.fetch(true).catch(error => {
+            logger.error('Failed to fetch member banner:', { error });
+            return member;
+          });
+
+          user = member.user;
+        }
+
+        user = await user.fetch(true).catch(error => {
           logger.error('Failed to fetch user banner:', { error });
           return user;
         });
       }
-
-      imageType = imageType === 'avatar' ? 'banner' : 'avatar';
     }
 
     lastSelected = interaction.customId;
@@ -134,7 +136,9 @@ export async function avatar(message, args) {
     await interaction.update({
       embeds: [getEmbed()],
       components: [getButtons()]
-    }).catch(error => logger.error('Failed to update avatar', { error }));
+    }).catch(error => {
+      logger.error('Failed to update avatar:', { error });
+    });
   });
 
   collector.on('end', () => {
