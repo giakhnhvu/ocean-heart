@@ -24,6 +24,7 @@ export async function avatar(message, args) {
 
   let avatarType = 'global';
   let imageType = 'avatar';
+  let lastSelected = 'image_type';
 
   const getImage = () => {
     if (imageType === 'banner') {
@@ -54,7 +55,7 @@ export async function avatar(message, args) {
       .setCustomId('avatar_type')
       .setLabel(avatarType === 'global' ? 'Global' : 'Server')
       .setStyle(
-        avatarType === 'global'
+        lastSelected === 'avatar_type'
           ? ButtonStyle.Primary
           : ButtonStyle.Secondary
       )
@@ -64,11 +65,10 @@ export async function avatar(message, args) {
       .setCustomId('image_type')
       .setLabel(imageType === 'avatar' ? 'Avatar' : 'Banner')
       .setStyle(
-        imageType === 'avatar'
+        lastSelected === 'image_type'
           ? ButtonStyle.Primary
           : ButtonStyle.Secondary
       )
-      .setDisabled(!user.banner)
   );
 
   const reply = await message.reply({
@@ -113,6 +113,8 @@ export async function avatar(message, args) {
 
       imageType = imageType === 'avatar' ? 'banner' : 'avatar';
     }
+
+    lastSelected = interaction.customId;
 
     await interaction.update({
       embeds: [getEmbed()],
