@@ -28,15 +28,31 @@ export async function avatar(message, args) {
 
   const getImage = () => {
     if (imageType === 'banner') {
-      return user.bannerURL({ size: 4096, extension: 'png' });
+      if (avatarType === 'server' && member?.banner) {
+        return member.bannerURL({
+          size: 4096,
+          extension: 'png'
+        });
+      }
+
+      return user.bannerURL({
+        size: 4096,
+        extension: 'png'
+      });
     }
 
     if (avatarType === 'server' && member?.avatar) {
-      return member.displayAvatarURL({ size: 4096, extension: 'png' });
+      return member.displayAvatarURL({
+        size: 4096,
+        extension: 'png'
+      });
     }
 
     return user.avatar
-      ? user.displayAvatarURL({ size: 4096, extension: 'png' })
+      ? user.displayAvatarURL({
+        size: 4096,
+        extension: 'png'
+      })
       : null;
   };
 
