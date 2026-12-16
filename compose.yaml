@@ -48,16 +48,15 @@ services:
       - ocean-backend
 
   ocean-app:
-    image: ocean-app:${IMAGE_TAG:-local}
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/giakhnhvu/ocean-heart:${IMAGE_TAG:-latest}
     container_name: ocean-app
     env_file: .env
     environment:
-      - NODE_ENV=${NODE_ENV:-development}
+      - NODE_ENV=${NODE_ENV:-production}
     restart: unless-stopped
     depends_on:
+      ocean-redis:
+        condition: service_healthy
       ocean-postgres:
         condition: service_healthy
     volumes:
@@ -76,5 +75,5 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.28.0.0/16
+        - subnet: 172.28.0.0/24
           gateway: 172.28.0.1
