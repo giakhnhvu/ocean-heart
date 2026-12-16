@@ -22,25 +22,29 @@ export async function avatar(message, args) {
 
   if (!user) return;
 
-  let serverAvatar = Boolean(member?.avatar);
-  let showBanner = false;
+  let avatarType = 'global';
+  let imageType = 'avatar';
 
-  const getEmbed = () => {
-    let image = null;
-
-    if (showBanner) {
-      image = user.bannerURL({ size: 4096, extension: 'png' });
-    } else if (serverAvatar && member?.avatar) {
-      image = member.displayAvatarURL({ size: 4096, extension: 'png' });
-    } else if (user.avatar) {
-      image = user.displayAvatarURL({ size: 4096, extension: 'png' });
+  const getImage = () => {
+    if (imageType === 'banner') {
+      return user.bannerURL({ size: 4096, extension: 'png' });
     }
 
+    if (avatarType === 'server' && member?.avatar) {
+      return member.displayAvatarURL({ size: 4096, extension: 'png' });
+    }
+
+    return user.avatar
+      ? user.displayAvatarURL({ size: 4096, extension: 'png' })
+      : null;
+  };
+
+  const getEmbed = () => {
     const embed = new EmbedBuilder()
       .setColor(0x6495ED);
 
-    if (image)
-      embed.setImage(image);
+    const image = getImage();
+    if (image) embed.setImage(image);
 
     return embed;
   };
@@ -48,18 +52,23 @@ export async function avatar(message, args) {
   const getButtons = () => new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('avatar_type')
-      .setLabel(serverAvatar ? 'Server Avatar' : 'Global Avatar')
-      .setStyle(serverAvatar
-        ? ButtonStyle.Primary
-        : ButtonStyle.Secondary)
-      .setDisabled(!member?.avatar || showBanner),
+      .setLabel(avatarType === 'global' ? 'Global' : 'Server')
+      .setStyle(
+        avatarType === 'global'
+          ? ButtonStyle.Primary
+          : ButtonStyle.Secondary
+      )
+      .setDisabled(!member?.avatar),
+
     new ButtonBuilder()
       .setCustomId('image_type')
-      .setLabel(showBanner ? 'Banner' : 'Avatar')
-      .setStyle(showBanner
-        ? ButtonStyle.Primary
-        : ButtonStyle.Secondary)
-      .setDisabled(showBanner ? !user.banner : false)
+      .setLabel(imageType === 'avatar' ? 'Avatar' : 'Banner')
+      .setStyle(
+        imageType === 'avatar'
+          ? ButtonStyle.Primary
+          : ButtonStyle.Secondary
+      )
+      .setDisabled(!user.banner)
   );
 
   const reply = await message.reply({
@@ -89,17 +98,20 @@ export async function avatar(message, args) {
     }
 
     if (interaction.customId === 'avatar_type') {
-      serverAvatar = !serverAvatar;
+      avatarType = avatarType === 'global' ? 'server' : 'global';
     }
 
     if (interaction.customId === 'image_type') {
       if (!user.banner) {
         user = await message.client.users.fetch(user.id, {
           force: true
-        }).catch(() => user);
+        }).catch(error => {
+          logger.error('Failed to fetch user banner:', { error });
+          return user;
+        });
       }
 
-      showBanner = !showBanner;
+      imageType = imageType === 'avatar' ? 'banner' : 'avatar';
     }
 
     await interaction.update({
