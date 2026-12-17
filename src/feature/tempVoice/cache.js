@@ -43,7 +43,7 @@ export async function setTempVoice(channelId, fields) {
 }
 
 export async function getTempVoice(channelId) {
-  return await tempVoices.hGetAll(channelId).catch(error => {
+  return await tempVoices.get(channelId).catch(error => {
     logger.error(`Failed to get temp voice states`, { error });
     return null;
   });
