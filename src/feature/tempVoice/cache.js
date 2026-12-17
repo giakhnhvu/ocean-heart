@@ -31,13 +31,13 @@ export async function setVoicePrefs(userId, name) {
 
 export async function getVoicePrefs(userId) {
   return await voicePrefs.get(userId).catch(error => {
-    logger.error(`Failed to get voice preference`, {error});
+    logger.error(`Failed to get voice preference`, { error });
     return {};
   });
 }
 
-export async function setTempVoice(channelId, fields) {
-  await tempVoices.hSet(channelId, fields).catch(error =>
+export async function setTempVoice(channelId, ownerId) {
+  await tempVoices.set(channelId, ownerId).catch(error =>
     logger.error('Failed to set temp voice state', { error })
   );
 }
