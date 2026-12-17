@@ -1,11 +1,5 @@
 import { logger } from '../../shared/logger.js';
-import {
-  createRedisClient,
-  del,
-  hSet,
-  hGetAll,
-  scanIterator
-} from '../../database/redis.js';
+import { createRedisClient } from '../../database/redis.js';
 import { ChannelType, EmbedBuilder } from 'discord.js';
 
 const triggerVoices = new Map();
@@ -29,42 +23,30 @@ export function deleteTriggerVoiceEntry(channelId) {
   triggerVoices.delete(channelId);
 }
 
-export async function setVoicePref(userId, fields) {
-  try {
-    await hSet(voicePrefs, userId, fields, 60 * 60 * 24 * 7);
-    return true;
-  } catch (error) {
-    logger.error('Failed to set voice preference', { error });
-    return false;
-  }
+export async function setVoicePrefs(userId, name) {
+  await voicePrefs.set(userId, name, { EX: 604_800 }).catch(error =>
+    logger.error('Failed to set voice preference', { error })
+  );
 }
 
-export async function getVoicePref(userId) {
-  try {
-    return await hGetAll(voicePrefs, userId);
-  } catch (error) {
-    logger.error(`Failed to get voice preference`, { error });
+export async function getVoicePrefs(userId) {
+  return await voicePrefs.get(userId).catch(error => {
+    logger.error(`Failed to get voice preference`, {error});
     return {};
-  }
+  });
 }
 
 export async function setTempVoiceState(channelId, fields) {
-  try {
-    await hSet(tempVoices, channelId, fields);
-    return true;
-  } catch (error) {
-    logger.error('Failed to set temp voice state', { error });
-    return false;
-  }
+  await tempVoices.hSet(channelId, fields).catch(error =>
+    logger.error('Failed to set temp voice state', { error })
+  );
 }
 
 export async function getTempVoiceStates(channelId) {
-  try {
-    return await hGetAll(tempVoices, channelId);
-  } catch (error) {
-    logger.error('Failed to get temp voice states', { error });
+  return await tempVoices.hGetAll(channelId).catch(error => {
+    logger.error(`Failed to get temp voice states`, { error });
     return {};
-  }
+  });
 }
 
 async function isInTempVoice(message) {
@@ -78,7 +60,7 @@ async function isInTempVoice(message) {
 async function isTempVoiceOwner(message) {
   await message.reply({ embeds: [
     new EmbedBuilder()
-      .setDescription('> Bạn cần phải là chủ phòng để có thể sử dụng lệnh')
+      .setDescription('> Bạn cần là chủ phòng để có thể sử dụng lệnh')
       .setColor(0xFF5C5C)
   ]}).catch(error => logger.error('Failed to send message', { error }));
 }
@@ -108,13 +90,17 @@ export async function checkTempVoiceOwnership(message) {
 }
 
 export async function getAllTempVoiceEntries() {
-  return await scanIterator(tempVoices);
+  const channels = new Set();
+  for await (const batch of tempVoices.scanIterator({ COUNT: 100 })) {
+    if (!batch.length) break;
+    for (const channelId of batch)
+      channels.add(channelId);
+  }
+  return channels;
 }
 
 export async function deleteTempVoiceEntry(channelId) {
-  try {
-    await del(tempVoices, channelId);
-  } catch (error) {
-    logger.error('Failed to delete temp voice entry', { error });
-  }
+  await tempVoices.del(channelId).catch(error =>
+    logger.error('Failed to delete temp voice entry', { error })
+  );
 }

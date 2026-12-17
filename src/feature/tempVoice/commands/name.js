@@ -1,8 +1,5 @@
 import { logger } from '../../../shared/logger.js';
-import {
-  checkTempVoiceOwnership,
-  setVoicePref
-} from '../cache.js';
+import { checkTempVoiceOwnership } from '../cache.js';
 import { EmbedBuilder } from 'discord.js';
 
 export async function name(message, args) {
@@ -27,8 +24,6 @@ export async function name(message, args) {
     ]}).catch(error => logger.error('Failed to send message', { error }));
     return;
   }
-
-  await setVoicePref(message.member.id, { name: newName });
 
   try {
     await tempVoice.setName(newName);

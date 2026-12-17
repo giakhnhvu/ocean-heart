@@ -1,8 +1,5 @@
 import { logger } from '../../../shared/logger.js';
-import {
-  checkTempVoiceOwnership,
-  setVoicePref
-} from '../cache.js';
+import { checkTempVoiceOwnership } from '../cache.js';
 import { EmbedBuilder } from 'discord.js';
 
 export async function limit(message, args) {
@@ -26,8 +23,6 @@ export async function limit(message, args) {
       ]}).catch(error => logger.error('Failed to send message', { error }));
     return;
   }
-
-  await setVoicePref(message.member.id, { limit: newLimit });
 
   try {
     await tempVoice.setUserLimit(newLimit);

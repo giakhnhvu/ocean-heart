@@ -1,8 +1,5 @@
 import { logger } from '../../../shared/logger.js';
-import {
-  checkTempVoiceOwnership,
-  setVoicePref
-} from '../cache.js';
+import { checkTempVoiceOwnership } from '../cache.js';
 import { EmbedBuilder } from 'discord.js';
 
 export async function bitrate(message, args) {
@@ -26,8 +23,6 @@ export async function bitrate(message, args) {
     ]}).catch(error => logger.error('Failed to send message', { error }));
     return;
   }
-
-  await setVoicePref(message.member.id, { bitrate: newBitrate });
 
   try {
     await tempVoice.setBitrate(1000 * newBitrate);

@@ -22,36 +22,3 @@ export function createRedisClient(database) {
 
   return redisClient;
 }
-
-function serialize(obj) {
-  const out = {};
-  for (const [ field, value ] of Object.entries(obj))
-    out[field] = String(value);
-  return out;
-}
-
-export async function del(client, key) {
-  await client.del(key);
-}
-
-export async function hSet(client, key, fields, expire = 0) {
-  const multi = client.multi();
-  multi.hSet(key, serialize(fields));
-  if (expire)
-    multi.expire(key, expire);
-  await multi.exec();
-}
-
-export async function hGetAll(client, key) {
-  return await client.hGetAll(key);
-}
-
-export async function scanIterator(client, count = 100) {
-  const out = new Set();
-  for await (const batch of client.scanIterator({ COUNT: count })) {
-    if (!batch.length) break;
-    for (const key of batch)
-      out.add(key);
-  }
-  return out;
-}

@@ -1,19 +1,10 @@
 import { logger } from '../../../shared/logger.js';
-import {
-  checkTempVoiceOwnership,
-  setTempVoiceState,
-  setVoicePref
-} from '../cache.js';
+import { checkTempVoiceOwnership } from '../cache.js';
 import { EmbedBuilder } from 'discord.js';
 
 export async function unlock(message) {
   const tempVoice = await checkTempVoiceOwnership(message);
   if (!tempVoice) return;
-
-  await Promise.all([
-    setTempVoiceState(message.channel.id, { locked: false }),
-    setVoicePref(message.member.id, { locked: false })
-  ]);
 
   try {
     await tempVoice.permissionOverwrites.edit(message.guild.id, {
