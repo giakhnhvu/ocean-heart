@@ -73,16 +73,18 @@ export async function permissionOverwrite(message, command, args) {
   await message.reply({ embeds: [
     new EmbedBuilder()
       .setDescription(
-        '> Đã ' + onGuild
-          ? (
-          allowing
-            ? 'hiện'
-            : 'ẩn'
-        ) + ' phòng với mọi người' : (
-          allowing
-            ? `cho phép <@${onRole ? `&${targetId}` : targetId}> vào`
-            : `cấm <@${onRole ? `&${targetId}` : targetId}> khỏi`
-        ) + ' phòng'
+        '> Đã ' + (
+          onGuild
+            ? (
+            allowing
+              ? 'hiện'
+              : 'ẩn'
+          ) + ' phòng với mọi người' : (
+            allowing
+              ? `cho phép <@${onRole ? `&${targetId}` : targetId}> vào`
+              : `cấm <@${onRole ? `&${targetId}` : targetId}> khỏi`
+          ) + ' phòng'
+        )
       )
       .setColor(0x5CFF5C)
   ], allowedMentions: {
