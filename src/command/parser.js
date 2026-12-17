@@ -13,6 +13,8 @@ import { name } from '../feature/tempVoice/commands/name.js';
 import { show } from '../feature/tempVoice/commands/show.js';
 import { unlock } from '../feature/tempVoice/commands/unlock.js';
 
+import { permissionOverwrite } from '../feature/tempVoice/commands/permissionOverwrite.js';
+
 const prefixes = new Set();
 
 export function addPrefix(prefix) {
@@ -26,6 +28,7 @@ export function deletePrefix(prefix) {
 export async function parser(message) {
   if (!prefixes.size) return;
   if (message.author.bot) return;
+  if (!message.inGuild()) return;
 
   const [
     prefix,
@@ -38,18 +41,21 @@ export async function parser(message) {
   if (!command) return;
 
   switch (command.toLowerCase()) {
-    case 'a':  case 'allow':        await allow(message, args);        break;
-    case 'ar': case 'allowrole':    await allowrole(message, args);    break;
-    case 'av': case 'avatar':       await avatar(message, args);       break;
-    case 'b':  case 'bitrate':      await bitrate(message, args);      break;
-    case 'd':  case 'disallow':     await disallow(message, args);     break;
-    case 'dr': case 'disallowrole': await disallowrole(message, args); break;
-    case 'h':  case 'hide':         await hide(message);               break;
-    case 'i':  case 'info':         await info(message);               break;
-    case 'l':  case 'lock':         await lock(message);               break;
-    case 'lm': case 'limit':        await limit(message, args);        break;
-    case 'n':  case 'name':         await name(message, args);         break;
-    case 's':  case 'show':         await show(message);               break;
-    case 'u':  case 'unlock':       await unlock(message);             break;
+    case 'av': case 'avatar':  await avatar(message, args);  break;
+    case 'b':  case 'bitrate': await bitrate(message, args); break;
+    case 'i':  case 'info':    await info(message);          break;
+    case 'lm': case 'limit':   await limit(message, args);   break;
+    case 'n':  case 'name':    await name(message, args);    break;
+
+    case 'a':  case 'allow':
+    case 'ar': case 'allowrole':
+    case 'd':  case 'disallow':
+    case 'dr': case 'disallowrole':
+    case 'h':  case 'hide':
+    case 'l':  case 'lock':
+    case 's':  case 'show':
+    case 'u':  case 'unlock':
+      await permissionOverwrite(message, command, args);
+      break;
   }
 }
