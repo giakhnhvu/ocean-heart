@@ -1,14 +1,14 @@
 import { logger } from '../../shared/logger.js';
 import {
   deleteTempVoiceEntry,
-  getTempVoiceStates
+  getTempVoice
 } from './cache.js';
 
 export async function deleteTempVoice(voiceState) {
   const channelId = voiceState.channel.id;
 
-  const tempVoice = await getTempVoiceStates(channelId);
-  if (!tempVoice['ownerId']) return;
+  const tempVoice = await getTempVoice(channelId);
+  if (!tempVoice) return;
 
   const channel = voiceState.guild.channels.cache.get(channelId);
   if (!channel) return await deleteTempVoiceEntry(channelId);

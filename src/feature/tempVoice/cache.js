@@ -36,16 +36,16 @@ export async function getVoicePrefs(userId) {
   });
 }
 
-export async function setTempVoiceState(channelId, fields) {
+export async function setTempVoice(channelId, fields) {
   await tempVoices.hSet(channelId, fields).catch(error =>
     logger.error('Failed to set temp voice state', { error })
   );
 }
 
-export async function getTempVoiceStates(channelId) {
+export async function getTempVoice(channelId) {
   return await tempVoices.hGetAll(channelId).catch(error => {
     logger.error(`Failed to get temp voice states`, { error });
-    return {};
+    return null;
   });
 }
 
@@ -75,13 +75,13 @@ export async function checkTempVoiceOwnership(message) {
     return;
   }
 
-  const tempVoice = await getTempVoiceStates(channel.id);
-  if (!tempVoice['ownerId']) {
+  const ownerId = await getTempVoice(channel.id);
+  if (!ownerId) {
     await isInTempVoice(message);
     return;
   }
 
-  if (message.member.id !== tempVoice['ownerId']) {
+  if (message.member.id !== ownerId) {
     await isTempVoiceOwner(message);
     return;
   }

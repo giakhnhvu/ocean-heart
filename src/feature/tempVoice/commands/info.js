@@ -1,5 +1,5 @@
 import { logger } from '../../../shared/logger.js';
-import { getTempVoiceStates } from "../cache.js";
+import { getTempVoice } from "../cache.js";
 import { ChannelType, EmbedBuilder } from 'discord.js';
 
 export async function info(message) {
@@ -7,7 +7,7 @@ export async function info(message) {
     ? message.channel
     : message.member.voice.channel;
 
-  const tempVoice = await getTempVoiceStates(channel.id);
+  const tempVoice = await getTempVoice(channel.id);
   if (!tempVoice['ownerId']) {
     await message.reply({ embeds: [
       new EmbedBuilder()

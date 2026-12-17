@@ -2,7 +2,7 @@ import { logger } from '../../shared/logger.js';
 import {
   getTriggerVoiceEntry,
   getVoicePrefs,
-  setTempVoiceState,
+  setTempVoice,
   deleteTempVoiceEntry
 } from './cache.js';
 import {
@@ -19,7 +19,7 @@ export async function createTempVoice(voiceState) {
   let channel;
   try {
     channel = await voiceState.guild.channels.create({
-      name: voicePref?.['name'] || voiceState.member.displayName,
+      name: voicePref || voiceState.member.displayName,
       type: ChannelType.GuildVoice,
       parent: triggerVoiceEntry,
       permissionOverwrites: [{
@@ -37,7 +37,7 @@ export async function createTempVoice(voiceState) {
     return;
   }
 
-  await setTempVoiceState(channel.id, voiceState.member.id);
+  await setTempVoice(channel.id, voiceState.member.id);
 
   try {
     await voiceState.member.voice.setChannel(channel.id);
