@@ -1,17 +1,8 @@
 import { avatar } from './avatar.js';
-
-import { allow } from '../feature/tempVoice/commands/allow.js';
-import { allowrole } from '../feature/tempVoice/commands/allowrole.js';
 import { bitrate } from '../feature/tempVoice/commands/bitrate.js';
-import { disallow } from '../feature/tempVoice/commands/disallow.js';
-import { disallowrole } from '../feature/tempVoice/commands/disallowrole.js';
-import { hide } from '../feature/tempVoice/commands/hide.js';
 import { info } from '../feature/tempVoice/commands/info.js';
 import { limit } from '../feature/tempVoice/commands/limit.js';
-import { lock } from '../feature/tempVoice/commands/lock.js';
 import { name } from '../feature/tempVoice/commands/name.js';
-import { show } from '../feature/tempVoice/commands/show.js';
-import { unlock } from '../feature/tempVoice/commands/unlock.js';
 
 import { permissionOverwrite } from '../feature/tempVoice/commands/permissionOverwrite.js';
 
