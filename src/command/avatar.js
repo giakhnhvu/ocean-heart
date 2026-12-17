@@ -70,7 +70,6 @@ export async function avatar(message, args) {
           ? ButtonStyle.Primary
           : ButtonStyle.Secondary
       ),
-
     new ButtonBuilder()
       .setCustomId('image_type')
       .setLabel(imageType === 'avatar' ? 'Avatar' : 'Banner')
@@ -96,7 +95,7 @@ export async function avatar(message, args) {
   if (!reply) return;
 
   const collector = reply.createMessageComponentCollector({
-    time: 120_000
+    time: 60_000
   });
 
   collector.on('collect', async interaction => {
