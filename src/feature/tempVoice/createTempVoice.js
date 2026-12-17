@@ -19,24 +19,10 @@ export async function createTempVoice(voiceState) {
   let channel;
   try {
     channel = await voiceState.guild.channels.create({
-      name: voicePref['name'] || voiceState.member.displayName,
+      name: voicePref?.['name'] || voiceState.member.displayName,
       type: ChannelType.GuildVoice,
       parent: triggerVoiceEntry,
       permissionOverwrites: [{
-        id: voiceState.guild.id,
-        deny: (
-          voicePref['hidden']
-            ? PermissionFlagsBits.ViewChannel
-            : 0n
-        ) | (
-          voicePref['locked']
-            ? (
-              PermissionFlagsBits.Connect |
-              PermissionFlagsBits.SendMessages |
-              PermissionFlagsBits.SendMessagesInThreads
-            ) : 0n
-        ),
-      }, {
         id: voiceState.member.id,
         allow: (
           PermissionFlagsBits.ViewChannel |
@@ -51,11 +37,7 @@ export async function createTempVoice(voiceState) {
     return;
   }
 
-  await setTempVoiceState(channel.id, {
-    ownerId: voiceState.member.id,
-    hidden: voicePref['hidden'] === 'true',
-    locked: voicePref['locked'] === 'true'
-  });
+  await setTempVoiceState(channel.id, voiceState.member.id);
 
   try {
     await voiceState.member.voice.setChannel(channel.id);
