@@ -31,7 +31,7 @@ export async function permissionOverwrite(message, command, args) {
   const onRole = isRole.has(command);
   const allowing = isAllow.has(command);
   if (!targetId) {
-    await message.reply(
+    await message.reply({ embeds: [
       new EmbedBuilder()
         .setDescription([
           `> **Cách dùng:** \`och {${command} {@${onRole ? 'role' : 'user'}/id}\``,
@@ -40,7 +40,10 @@ export async function permissionOverwrite(message, command, args) {
           `> Thành viên ${onRole ? 'của <&1539212321786699836>' : '<@1513994973325033633>'} sẽ ${allowing ? 'có' : 'không'} thể nhìn thấy và tham gia phòng.`
         ].join('\n'))
         .setColor(0xFFFF5C)
-    ).catch(error => logger.error('Failed to send message', { error }));
+    ], allowedMentions: {
+      parse: [],
+      repliedUser: true
+    }}).catch(error => logger.error('Failed to send message', { error }));
     return;
   }
 
@@ -72,13 +75,18 @@ export async function permissionOverwrite(message, command, args) {
       .setDescription(
         '> Đã ' + onGuild
           ? (
-            allowing ? 'hiện' : 'ẩn'
-          ) + ' phòng với mọi người' : (
-            allowing
-              ? `cho phép <@${onRole ? `&${targetId}` : targetId}> vào`
-              : `cấm <@${onRole ? `&${targetId}` : targetId}> khỏi`
-          ) + ' phòng'
-        )
+          allowing
+            ? 'hiện'
+            : 'ẩn'
+        ) + ' phòng với mọi người' : (
+          allowing
+            ? `cho phép <@${onRole ? `&${targetId}` : targetId}> vào`
+            : `cấm <@${onRole ? `&${targetId}` : targetId}> khỏi`
+        ) + ' phòng'
+      )
       .setColor(0x5CFF5C)
-  ]}).catch(error => logger.error('Failed to send message', { error }));
+  ], allowedMentions: {
+    parse: [],
+    repliedUser: true
+  }}).catch(error => logger.error('Failed to send message', { error }));
 }
