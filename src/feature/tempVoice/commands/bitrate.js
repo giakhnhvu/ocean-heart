@@ -2,7 +2,7 @@ import { logger } from '../../../shared/logger.js';
 import { checkTempVoiceOwnership } from '../cache.js';
 import { EmbedBuilder } from 'discord.js';
 
-export async function bitrate(message, args) {
+export async function bitrate(message, prefix, args) {
   const tempVoice = await checkTempVoiceOwnership(message);
   if (!tempVoice) return;
 
@@ -11,10 +11,10 @@ export async function bitrate(message, args) {
     await message.reply({ embeds: [
       new EmbedBuilder()
         .setDescription([
-          '> **Cách dùng:** `och {b/bitrate} {tốc độ}`',
+          `> **Cách dùng:** \`${prefix} {b/bitrate} {tốc độ}\``,
           '- Ví dụ:',
-          '> `och b 64`',
-          '> `och bitrate 64`',
+          `> \`${prefix} b 64\``,
+          `> \`${prefix} bitrate 64\``,
           '> Bitrate phòng sẽ được đổi thành **64** kbps.',
           '- Lưu ý:',
           '> Bitrate phòng chỉ được phép đặt trong khoảng 8-384 kbps.'

@@ -136,7 +136,7 @@ export async function avatar(message, args) {
       embeds: [getEmbed()],
       components: [getButtons()]
     }).catch(error => {
-      logger.error('Failed to update avatar:', { error });
+      logger.error('Failed to update interaction:', { error });
     });
   });
 

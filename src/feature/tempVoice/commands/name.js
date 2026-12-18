@@ -2,7 +2,7 @@ import { logger } from '../../../shared/logger.js';
 import { checkTempVoiceOwnership } from '../cache.js';
 import { EmbedBuilder } from 'discord.js';
 
-export async function name(message, args) {
+export async function name(message, prefix, args) {
   const tempVoice = await checkTempVoiceOwnership(message);
   if (!tempVoice) return;
 
@@ -11,10 +11,10 @@ export async function name(message, args) {
     await message.reply({ embeds: [
       new EmbedBuilder()
         .setDescription([
-          '> **Cách dùng:** `och {n/name} {tên phòng}`',
+          `> **Cách dùng:** \`${prefix} {n/name} {tên phòng}\``,
           '- Ví dụ:',
-          '> `och n Phòng học 101`',
-          '> `och name Phòng học 101`',
+          `> \`${prefix} n Phòng học 101\``,
+          `> \`${prefix} name Phòng học 101\``,
           '> Tên phòng sẽ được đổi thành **Phòng học 101**.',
           '- Lưu ý:',
           '> Tên phòng chỉ được phép chứa tối đa __100 ký tự__.',

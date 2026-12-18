@@ -16,7 +16,7 @@ const isGuild = new Set([ 'lock', 'hide', 'unlock', 'show' ]);
 const isRole = new Set([ ...isGuild, 'allowrole', 'disallowrole' ]);
 const isAllow = new Set([ 'allow', 'allowrole', 'show', 'unlock' ]);
 
-export async function permissionOverwrite(message, command, args) {
+export async function permissionOverwrite(message, prefix, command, args) {
   const tempVoice = await checkTempVoiceOwnership(message);
   if (!tempVoice) return;
 
@@ -34,9 +34,9 @@ export async function permissionOverwrite(message, command, args) {
     await message.reply({ embeds: [
       new EmbedBuilder()
         .setDescription([
-          `> **Cách dùng:** \`och {${command} {@${onRole ? 'role' : 'user'}/id}\``,
+          `> **Cách dùng:** \`${prefix} {${command} {@${onRole ? 'role' : 'user'}/id}\``,
           '- Ví dụ:',
-          `> \`och ${command}\` <@${onRole ? '&1539212321786699836' : '1513994973325033633'}>`,
+          `> \`${prefix} ${command}\` <@${onRole ? '&1539212321786699836' : '1513994973325033633'}>`,
           `> Thành viên ${onRole ? 'của <&1539212321786699836>' : '<@1513994973325033633>'} sẽ ${allowing ? 'có' : 'không'} thể nhìn thấy và tham gia phòng.`
         ].join('\n'))
         .setColor(0xFFFF5C)
@@ -76,14 +76,12 @@ export async function permissionOverwrite(message, command, args) {
         '> Đã ' + (
           onGuild
             ? (
-            allowing
-              ? 'hiện'
-              : 'ẩn'
-          ) + ' phòng với mọi người' : (
-            allowing
-              ? `cho phép <@${onRole ? `&${targetId}` : targetId}> vào`
-              : `cấm <@${onRole ? `&${targetId}` : targetId}> khỏi`
-          ) + ' phòng'
+              allowing ? 'hiện' : 'ẩn'
+            ) + ' phòng với mọi người' : (
+              allowing
+                ? `cho phép <@${onRole ? `&${targetId}` : targetId}> vào`
+                : `cấm <@${onRole ? `&${targetId}` : targetId}> khỏi`
+            ) + ' phòng'
         )
       )
       .setColor(0x5CFF5C)

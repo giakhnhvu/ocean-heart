@@ -32,11 +32,11 @@ export async function parser(message) {
   if (!command) return;
 
   switch (command.toLowerCase()) {
-    case 'av': case 'avatar':  await avatar(message, args);  break;
-    case 'b':  case 'bitrate': await bitrate(message, args); break;
-    case 'i':  case 'info':    await info(message);          break;
-    case 'lm': case 'limit':   await limit(message, args);   break;
-    case 'n':  case 'name':    await name(message, args);    break;
+    case 'av': case 'avatar':  await avatar(message, args);          break;
+    case 'b':  case 'bitrate': await bitrate(message, prefix, args); break;
+    case 'i':  case 'info':    await info(message);                  break;
+    case 'lm': case 'limit':   await limit(message, prefix, args);   break;
+    case 'n':  case 'name':    await name(message, prefix, args);    break;
 
     case 'a':  case 'allow':
     case 'ar': case 'allowrole':
@@ -46,7 +46,7 @@ export async function parser(message) {
     case 'l':  case 'lock':
     case 's':  case 'show':
     case 'u':  case 'unlock':
-      await permissionOverwrite(message, command, args);
+      await permissionOverwrite(message, prefix, command, args);
       break;
   }
 }
