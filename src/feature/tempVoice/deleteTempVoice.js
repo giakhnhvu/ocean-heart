@@ -2,7 +2,7 @@ import { logger } from '../../shared/logger.js';
 import {
   deleteTempVoiceEntry,
   getTempVoice
-} from './cache.js';
+} from './repository.js';
 
 export async function deleteTempVoice(voiceState) {
   const channelId = voiceState.channel.id;

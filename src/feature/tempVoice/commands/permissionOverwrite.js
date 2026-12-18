@@ -1,5 +1,5 @@
 import { logger } from '../../../shared/logger.js';
-import { checkTempVoiceOwnership } from '../cache.js';
+import { checkTempVoiceOwnership } from '../repository.js';
 import { EmbedBuilder } from 'discord.js';
 
 const shorten = new Map([

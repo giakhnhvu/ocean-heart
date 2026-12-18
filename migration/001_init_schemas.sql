@@ -31,5 +31,5 @@ CREATE TABLE IF NOT EXISTS transactions
     currency VARCHAR(3) NOT NULL
         CHECK ( currency IN ('owo', 'vnd') ),
     amount   BIGINT NOT NULL,
-    created_at TIMESTAMPZ NOT NULL DEFAULT now()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

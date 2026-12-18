@@ -1,6 +1,6 @@
 import { loadJson } from './shared/loadJson.js';
 import { addPrefix } from './command/parser.js';
-import { addTriggerVoiceEntry } from './feature/tempVoice/cache.js';
+import { addTriggerVoiceEntry } from './feature/tempVoice/repository.js';
 import { client } from './discord/client.js';
 
 for (const prefixes of Object.values(

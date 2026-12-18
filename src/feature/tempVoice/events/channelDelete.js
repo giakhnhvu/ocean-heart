@@ -1,7 +1,7 @@
 import {
   deleteTriggerVoiceEntry,
   deleteTempVoiceEntry
-} from '../cache.js';
+} from '../repository.js';
 import { ChannelType } from 'discord.js';
 
 export async function handleTempVoiceChannelDelete(channel) {

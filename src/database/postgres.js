@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 
-const postgresPool = new Pool({
+export const postgresPool = new Pool({
   host: process.env.POSTGRES_HOST,
   port: Number(process.env.POSTGRES_PORT),
   user: process.env.POSTGRES_USER,

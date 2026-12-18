@@ -1,5 +1,5 @@
 import { createTempVoice } from '../createTempVoice.js';
-import { deleteTempVoice } from '..//deleteTempVoice.js';
+import { deleteTempVoice } from '../deleteTempVoice.js';
 
 export async function handleTempVoiceVoiceStateUpdate(oldState, newState) {
   if (oldState.member.user.bot) return;

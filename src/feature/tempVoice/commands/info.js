@@ -1,5 +1,5 @@
 import { logger } from '../../../shared/logger.js';
-import { getTempVoice } from "../cache.js";
+import { getTempVoice } from "../repository.js";
 import { ChannelType, EmbedBuilder, PermissionFlagsBits } from 'discord.js';
 
 export async function info(message) {
@@ -7,23 +7,18 @@ export async function info(message) {
     ? message.channel
     : message.member.voice.channel;
 
+  const warn = async () => await message.reply({ embeds: [
+    new EmbedBuilder()
+      .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
+      .setColor(0xFFFF5C)
+  ]}).catch(error => logger.error('Failed to send message', { error }));
+
   if (!channel)
-    return await message.reply({ embeds: [
-      new EmbedBuilder()
-        .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
-        .setColor(0xFFFF5C)
-    ]}).catch(error => logger.error('Failed to send message', { error }));
+    return await warn();
 
   const ownerId = await getTempVoice(channel.id);
-
   if (!ownerId)
-    return await message.reply({
-      embeds: [
-        new EmbedBuilder()
-          .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
-          .setColor(0xFFFF5C)
-      ]
-    }).catch(error => logger.error('Failed to send message', {error}));
+    return await warn();
 
   const everyone = channel.permissionOverwrites.cache.get(message.guild.id);
   const hidden = everyone?.deny.has(PermissionFlagsBits.ViewChannel) ?? false;

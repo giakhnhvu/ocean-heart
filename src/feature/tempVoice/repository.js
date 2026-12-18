@@ -1,5 +1,6 @@
 import { logger } from '../../shared/logger.js';
 import { createRedisClient } from '../../database/redis.js';
+import { postgresPool } from '../../database/postgres.js';
 import { ChannelType, EmbedBuilder } from 'discord.js';
 
 const triggerVoices = new Map();
@@ -24,27 +25,58 @@ export function deleteTriggerVoiceEntry(channelId) {
 }
 
 export async function setVoicePrefs(userId, name) {
-  await voicePrefs.set(userId, name, { EX: 604_800 }).catch(error =>
-    logger.error('Failed to set voice preference', { error })
-  );
+  await Promise.all([
+    voicePrefs.set(userId, name, { EX: 604_800 }).catch(error =>
+      logger.error('Failed to save voice preference to Redis:', { error })
+    ),
+    postgresPool.query(`
+      INSERT INTO voice_prefs ( user_id, name )
+      VALUES ( $1, $2 )
+      ON CONFLICT
+      DO UPDATE SET name = EXCLUDED.name;
+    `, [ userId, name ]).catch(error =>
+      logger.error('Failed to save voice preference to Postgres:', { error })
+    )
+  ]);
 }
 
 export async function getVoicePrefs(userId) {
-  return await voicePrefs.get(userId).catch(error => {
-    logger.error(`Failed to get voice preference`, { error });
-    return {};
+  let voicePref;
+
+  voicePref = await voicePrefs.get(userId).catch(error => {
+    logger.error('Failed to get voice preference from Redis:', { error });
+    return null;
   });
+
+  if (voicePref)
+    return voicePref;
+
+  voicePref = await postgresPool.query(`
+    SELECT *
+    FROM voice_prefs
+    WHERE user_id = $1;
+  `, [ userId ]).then(results => results.rows[0] ?? null).catch(error => {
+    logger.error('Failed to get voice preference from Postgres:', { error });
+    return null;
+  });
+
+  if (voicePref.name)
+    void voicePrefs.set(userId, voicePref.name, { EX: 604_800 }).catch(error =>
+      logger.error('Failed to save voice preference to Redis:', { error })
+    );
+
+  return voicePref;
 }
 
 export async function setTempVoice(channelId, ownerId) {
   await tempVoices.set(channelId, ownerId).catch(error =>
-    logger.error('Failed to set temp voice state', { error })
+    logger.error('Failed to set temp voice state:', { error })
   );
 }
 
 export async function getTempVoice(channelId) {
   return await tempVoices.get(channelId).catch(error => {
-    logger.error(`Failed to get temp voice states`, { error });
+    logger.error('Failed to get temp voice states:', { error });
     return null;
   });
 }
@@ -52,17 +84,17 @@ export async function getTempVoice(channelId) {
 async function isInTempVoice(message) {
   await message.reply({ embeds: [
     new EmbedBuilder()
-      .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh')
+      .setDescription('> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh.')
       .setColor(0xFFFF5C)
-  ]}).catch(error => logger.error('Failed to send message', { error }));
+  ]}).catch(error => logger.error('Failed to send message:', { error }));
 }
 
 async function isTempVoiceOwner(message) {
   await message.reply({ embeds: [
     new EmbedBuilder()
-      .setDescription('> Bạn cần là chủ phòng để có thể sử dụng lệnh')
+      .setDescription('> Bạn cần là chủ phòng để có thể sử dụng lệnh.')
       .setColor(0xFF5C5C)
-  ]}).catch(error => logger.error('Failed to send message', { error }));
+  ]}).catch(error => logger.error('Failed to send message:', { error }));
 }
 
 export async function checkTempVoiceOwnership(message) {
@@ -101,6 +133,6 @@ export async function getAllTempVoiceEntries() {
 
 export async function deleteTempVoiceEntry(channelId) {
   await tempVoices.del(channelId).catch(error =>
-    logger.error('Failed to delete temp voice entry', { error })
+    logger.error('Failed to delete temp voice entry:', { error })
   );
 }

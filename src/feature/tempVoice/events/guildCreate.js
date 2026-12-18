@@ -3,7 +3,7 @@ import {
   deleteTriggerVoiceEntry,
   getAllTempVoiceEntries,
   deleteTempVoiceEntry
-} from '../cache.js';
+} from '../repository.js';
 import { ChannelType } from 'discord.js';
 
 export async function handleTempVoiceGuildCreate(guild) {

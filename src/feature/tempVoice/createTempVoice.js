@@ -4,7 +4,7 @@ import {
   getVoicePrefs,
   setTempVoice,
   deleteTempVoiceEntry
-} from './cache.js';
+} from './repository.js';
 import {
   ChannelType,
   PermissionFlagsBits
