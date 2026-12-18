@@ -60,12 +60,14 @@ export async function getVoicePrefs(userId) {
     return null;
   });
 
-  if (voicePref?.name)
-    void voicePrefs.set(userId, voicePref.name, { EX: 604_800 }).catch(error =>
-      logger.error('Failed to save voice preference to Redis:', { error })
-    );
+  if (!voicePref?.name)
+    return null;
 
-  return voicePref;
+  void voicePrefs.set(userId, voicePref.name, { EX: 604_800 }).catch(error =>
+    logger.error('Failed to save voice preference to Redis:', { error })
+  );
+
+  return voicePref.name;
 }
 
 export async function setTempVoice(channelId, ownerId) {
