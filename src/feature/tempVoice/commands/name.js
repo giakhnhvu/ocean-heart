@@ -1,6 +1,6 @@
 import { logger } from '../../../shared/logger.js';
 import { checkTempVoiceOwnership } from '../repository.js';
-
+import { setVoicePrefs } from '../repository.js';
 import { EmbedBuilder } from 'discord.js';
 
 export async function name(message, prefix, args) {
@@ -33,9 +33,12 @@ export async function name(message, prefix, args) {
     return;
   }
 
-  await message.reply({ embeds: [
-    new EmbedBuilder()
-      .setDescription(`> Đã đổi tên phòng thành: **${newName}**.`)
-      .setColor(0x5CFF5C)
-  ]}).catch(error => logger.error('Failed to send message', { error }));
+  void Promise.all([
+    message.reply({ embeds: [
+      new EmbedBuilder()
+        .setDescription(`> Đã đổi tên phòng thành: **${newName}**.`)
+        .setColor(0x5CFF5C)
+    ]}).catch(error => logger.error('Failed to send message', { error })),
+    setVoicePrefs(message.user.id, newName)
+  ]);
 }
