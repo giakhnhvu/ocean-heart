@@ -60,7 +60,7 @@ export async function getVoicePrefs(userId) {
     return null;
   });
 
-  if (voicePref.name)
+  if (voicePref?.name)
     void voicePrefs.set(userId, voicePref.name, { EX: 604_800 }).catch(error =>
       logger.error('Failed to save voice preference to Redis:', { error })
     );
