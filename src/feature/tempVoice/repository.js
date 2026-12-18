@@ -31,8 +31,8 @@ export async function setVoicePrefs(userId, name) {
     ),
     postgresPool.query(`
       INSERT INTO voice_prefs ( user_id, name )
-      VALUES ( $1, $2 )
-      ON CONFLICT
+      VALUES                  ( $1, $2 )
+      ON CONFLICT             ( user_id )
       DO UPDATE SET name = EXCLUDED.name;
     `, [ userId, name ]).catch(error =>
       logger.error('Failed to save voice preference to Postgres:', { error })
@@ -102,7 +102,7 @@ async function isTempVoiceOwner(message) {
 export async function checkTempVoiceOwnership(message) {
   const channel = message.channel.type === ChannelType.GuildVoice
     ? message.channel
-    : message.member.voice.channel;
+    : message.member?.voice.channel;
 
   if (!channel) {
     await isInTempVoice(message);
@@ -115,7 +115,7 @@ export async function checkTempVoiceOwnership(message) {
     return;
   }
 
-  if (message.member.id !== ownerId) {
+  if (message.author.id !== ownerId) {
     await isTempVoiceOwner(message);
     return;
   }
