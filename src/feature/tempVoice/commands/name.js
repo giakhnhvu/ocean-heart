@@ -39,6 +39,6 @@ export async function name(message, prefix, args) {
         .setDescription(`> Đã đổi tên phòng thành: **${newName}**.`)
         .setColor(0x5CFF5C)
     ]}).catch(error => logger.error('Failed to send message', { error })),
-    setVoicePrefs(message.user.id, newName)
+    setVoicePrefs(message.member.id, newName)
   ]);
 }
