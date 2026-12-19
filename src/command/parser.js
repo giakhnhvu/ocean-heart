@@ -1,3 +1,5 @@
+import { logger } from '../shared/logger.js';
+
 import { avatar } from './avatar.js';
 import { bitrate } from '../feature/tempVoice/commands/bitrate.js';
 import { info } from '../feature/tempVoice/commands/info.js';
@@ -21,16 +23,17 @@ export async function parser(message) {
   if (message.author.bot) return;
   if (!message.inGuild()) return;
 
+  const content = message.content.trim();
   const [
     prefix,
     command,
     ...args
-  ] = message.content.trim()
-    .split(/\s+/);
+  ] = content.split(/\s+/);
 
   if (!prefixes.has(prefix.toLowerCase())) return;
   if (!command) return;
 
+  logger.debug(content);
   switch (command.toLowerCase()) {
     case 'av': case 'avatar':  await avatar(message, args);          break;
     case 'b':  case 'bitrate': await bitrate(message, prefix, args); break;

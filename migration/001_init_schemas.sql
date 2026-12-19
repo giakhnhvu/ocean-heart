@@ -1,12 +1,3 @@
-CREATE TABLE IF NOT EXISTS donations
-(
-    user_id BIGINT NOT NULL PRIMARY KEY,
-    owo     BIGINT NOT NULL DEFAULT 0
-        CHECK ( owo >= 0 ),
-    vnd     BIGINT NOT NULL DEFAULT 0
-        CHECK ( vnd >= 0 )
-);
-
 CREATE TABLE IF NOT EXISTS stats
 (
     user_id BIGINT NOT NULL PRIMARY KEY,
@@ -20,6 +11,23 @@ CREATE TABLE IF NOT EXISTS voice_prefs
 (
     user_id BIGINT NOT NULL PRIMARY KEY,
     name    VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS donations
+(
+    user_id BIGINT NOT NULL PRIMARY KEY,
+    owo     BIGINT NOT NULL DEFAULT 0
+        CHECK ( owo >= 0 ),
+    vnd     BIGINT NOT NULL DEFAULT 0
+        CHECK ( vnd >= 0 )
+);
+
+CREATE TABLE IF NOT EXISTS purchases (
+     user_id BIGINT NOT NULL PRIMARY KEY,
+     owo     BIGINT NOT NULL DEFAULT 0
+         CHECK ( owo >= 0 ),
+     vnd     BIGINT NOT NULL DEFAULT 0
+         CHECK ( vnd >= 0 )
 );
 
 CREATE TABLE IF NOT EXISTS transactions

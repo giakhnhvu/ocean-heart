@@ -56,7 +56,8 @@ export async function avatar(message, args) {
       .setColor(0x6495ED);
 
     const image = getImage();
-    if (image) embed.setImage(image);
+    if (image)
+      embed.setImage(image);
 
     return embed;
   };
