@@ -1,5 +1,5 @@
 import { addExpEntry } from '../repository.js';
 
 export function handleExpMessageCreate(message) {
-  addExpEntry('chat', message.member.id);
+  addExpEntry('chat', message.author.id);
 }
