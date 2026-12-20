@@ -24,6 +24,6 @@ export async function handleTempVoiceGuildCreate(guild) {
   if (tempVoices.size)
     for (const channelId of tempVoices.keys()) {
       if (voiceChannels.has(channelId)) continue;
-      await deleteTempVoiceEntry(channelId);
+      deleteTempVoiceEntry(channelId);
     }
 }

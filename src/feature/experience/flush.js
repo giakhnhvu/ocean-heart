@@ -39,7 +39,9 @@ function calculateExp(category) {
 export async function flush() {
   const exp = getAllExpEntry();
   if (stopFlush || exp.size === 0)
-    return;
+    return setTimeout(async () =>
+      await flush()
+    , flushInterval);
 
   const users = [];
   const chats = [];
@@ -65,6 +67,8 @@ export async function flush() {
       logger.error('Failed to save exp to Postgres', { error })
     );
 
-  const nextFlush = setTimeout(async () => await flush(), flushInterval);
+  const nextFlush = setTimeout(async () =>
+    await flush()
+  , flushInterval);
   nextFlush.unref();
 }

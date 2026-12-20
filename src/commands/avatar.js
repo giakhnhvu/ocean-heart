@@ -142,7 +142,7 @@ export async function avatar(message, args) {
   });
 
   collector.on('end', () => {
-    reply.edit({
+    void reply.edit({
       components: []
     }).catch(() => {});
   });

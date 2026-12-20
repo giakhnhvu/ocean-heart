@@ -1,5 +1,5 @@
 import { handleExpMessageCreate } from '../../feature/experience/events/messageCreate.js';
-import { parser } from '../../command/parser.js';
+import { parser } from '../../commands/parser.js';
 
 export async function messageCreate(message) {
   handleExpMessageCreate(message);
