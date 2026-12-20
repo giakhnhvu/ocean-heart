@@ -8,10 +8,12 @@ export async function deleteTempVoice(voiceState) {
   const channelId = voiceState.channel.id;
 
   const tempVoice = await getTempVoice(channelId);
-  if (!tempVoice) return;
+  if (!tempVoice)
+    return;
 
   const channel = voiceState.guild.channels.cache.get(channelId);
-  if (!channel) return await deleteTempVoiceEntry(channelId);
+  if (!channel)
+    return deleteTempVoiceEntry(channelId);
 
   if (channel.members.size) return;
 
@@ -22,5 +24,5 @@ export async function deleteTempVoice(voiceState) {
     return;
   }
 
-  await deleteTempVoiceEntry(channelId);
+  deleteTempVoiceEntry(channelId);
 }

@@ -22,3 +22,15 @@ export function createRedisClient(database) {
 
   return redisClient;
 }
+
+export const redisClient = createClient({
+  url: process.env.REDIS_URL
+});
+
+redisClient.on('ready', () =>
+  logger.debug('Redis client ready')
+)
+
+redisClient.on('error', error =>
+  logger.error('Redis client error:', { error })
+)

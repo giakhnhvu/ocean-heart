@@ -1,28 +1,37 @@
 import { logger } from '../../../shared/logger.js';
-import { postgresPool } from '../../../database/postgres.js'
-import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { getLeaderboard } from '../repository.js';
+import {
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle
+} from 'discord.js';
 
-export async function top(message, args) {
+export async function top(message) {
   let lastSelected = 'chat';
 
-  const getEmbed = async () => {
-    const leaderboard = [];
-
-    const result = await postgresPool.query(`
-      SELECT user_id, ${lastSelected}
-      FROM stats
-      ORDER BY ${lastSelected} DESC
-      LIMIT 10;
-    `).catch(error => {
-      logger.error('Failed to get leaderboard from Postgres:', { error });
-      return null;
-    });
-
-
+  const getEmbed = async category => {
+    const leaderboard = await getLeaderboard(category);
 
     const embed = new EmbedBuilder()
-      .setColor(0x6495ED);
-    return embed;
+      .setColor(0x6495ED)
+      .setTitle(
+        category === 'chat'
+          ? 'Chat Leaderboard'
+          : 'Voice Leaderboard'
+      );
+
+    if (!leaderboard || !Object.keys(leaderboard).length)
+      return embed.setDescription('No leaderboard data available.');
+
+    const entries = Object.entries(leaderboard)
+      .sort(([, a], [, b]) => Number(b) - Number(a));
+
+    return embed.setDescription(
+      entries.map(([userId, xp], index) =>
+        `**${index + 1}.** <@${userId}> • ${Number(xp).toLocaleString()}`
+      ).join('\n')
+    );
   };
 
   const getButtons = () => new ActionRowBuilder().addComponents(
@@ -45,9 +54,11 @@ export async function top(message, args) {
   );
 
   const reply = await message.reply({
-    embeds: [getEmbed()],
+    embeds: [await getEmbed(lastSelected)],
     components: [getButtons()]
-  }).catch(error => logger.error('Failed to send message:', { error }));
+  }).catch(error => {
+    logger.error('Failed to send leaderboard:', { error });
+  });
 
   if (!reply)
     return;
@@ -65,17 +76,23 @@ export async function top(message, args) {
 
     lastSelected = interaction.customId;
 
-    await interaction.update({
-      embeds: [getEmbed()],
-      components: [getButtons()]
-    }).catch(error =>
-      logger.error('Failed to update interaction:', { error })
-    );
+    await interaction.deferUpdate().catch(error => {
+      logger.error('Failed to acknowledge leaderboard interaction:', { error });
+    });
+
+    if (interaction.deferred) {
+      await reply.edit({
+        embeds: [await getEmbed(lastSelected)],
+        components: [getButtons()]
+      }).catch(error => {
+        logger.error('Failed to update leaderboard:', { error });
+      });
+    }
   });
 
-  collector.on('end', () =>
-    reply.edit({
+  collector.on('end', () => {
+    void reply.edit({
       components: []
-    }).catch(() => {})
-  )
+    }).catch(() => {});
+  });
 }

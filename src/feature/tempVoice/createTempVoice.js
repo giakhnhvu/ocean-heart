@@ -1,7 +1,7 @@
 import { logger } from '../../shared/logger.js';
 import {
   getTriggerVoiceEntry,
-  getVoicePrefs,
+  getVoicePref,
   setTempVoice,
   deleteTempVoiceEntry
 } from './repository.js';
@@ -14,7 +14,7 @@ export async function createTempVoice(voiceState) {
   const triggerVoiceEntry = getTriggerVoiceEntry(voiceState.channel?.id);
   if (!triggerVoiceEntry) return;
 
-  const voicePref = await getVoicePrefs(voiceState.member.id);
+  const voicePref = await getVoicePref(voiceState.member.id);
 
   let channel;
   try {
@@ -37,7 +37,7 @@ export async function createTempVoice(voiceState) {
     return;
   }
 
-  await setTempVoice(channel.id, voiceState.member.id);
+  setTempVoice(channel.id, voiceState.member.id);
 
   try {
     await voiceState.member.voice.setChannel(channel.id);
@@ -53,5 +53,5 @@ export async function createTempVoice(voiceState) {
     return;
   }
 
-  await deleteTempVoiceEntry(channel.id);
+  deleteTempVoiceEntry(channel.id);
 }

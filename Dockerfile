@@ -9,4 +9,4 @@ COPY ./src/ ./src
 
 USER node
 
-CMD [ "node", "./src/main.js" ]
+CMD [ "node", "./src/bootstrap.js" ]

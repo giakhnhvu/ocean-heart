@@ -1,7 +1,10 @@
 import { loadJson } from './shared/loadJson.js';
+import { redisClient } from './database/redis.js';
 import { addPrefix } from './command/parser.js';
 import { addTriggerVoiceEntry } from './feature/tempVoice/repository.js';
 import { client } from './discord/client.js';
+
+void redisClient.connect();
 
 for (const prefixes of Object.values(
   await loadJson('./config/prefix.json')
