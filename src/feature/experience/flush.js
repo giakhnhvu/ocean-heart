@@ -33,7 +33,7 @@ function calculateExp(category) {
     case 'chat':  min = chatMin;  max = chatMax;  break;
     case 'voice': min = voiceMin; max = voiceMax; break;
   }
-  return Math.random() * (max - min) + min;
+  return Math.round(Math.random() * (max - min) + min);
 }
 
 export async function flush() {
@@ -62,7 +62,7 @@ export async function flush() {
     SET
         chat  = stats.chat  + EXCLUDED.chat,
         voice = stats.voice + EXCLUDED.voice;
-  `, [ users, chats, voices ]) // BUG: user IDs include "chat"/"voice" from reversed addExpEntry arguments.
+  `, [ users, chats, voices ])
     .catch(error =>
       logger.error('Failed to save exp to Postgres', { error })
     );
