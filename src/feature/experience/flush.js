@@ -62,7 +62,7 @@ export async function flush() {
     SET
         chat  = stats.chat  + EXCLUDED.chat,
         voice = stats.voice + EXCLUDED.voice;
-  `, [ users, chats, voices ])
+  `, [ users, chats, voices ]) // BUG: user IDs include "chat"/"voice" from reversed addExpEntry arguments.
     .catch(error =>
       logger.error('Failed to save exp to Postgres', { error })
     );

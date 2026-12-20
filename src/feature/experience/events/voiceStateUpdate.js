@@ -1,5 +1,5 @@
 import { addExpEntry } from '../repository.js';
 
 export function handleExpVoiceStateUpdate(voiceState) {
-  addExpEntry('voice', voiceState.member.id);
+  addExpEntry(voiceState.member.id, 'voice');
 }

@@ -25,7 +25,7 @@ export async function getLeaderboard(category) {
     .exec()
     .then(result => result[1])
     .catch(error => {
-      logger.error('Failed to get leaderboard from Redis:', {error});
+      logger.error('Failed to get leaderboard from Redis:', { error });
       return {};
     });
 
