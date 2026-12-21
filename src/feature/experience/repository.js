@@ -29,10 +29,8 @@ export async function getLeaderboard(category) {
       return {};
     });
 
-  if (Object.keys(cache).length) {
-    logger.debug(`Leaderboard from Redis: ${JSON.stringify(cache, null, 2)}`);
+  if (Object.keys(cache).length)
     return cache;
-  }
 
   const storage = await postgresPool.query(`
     SELECT user_id, ${category} as xp
@@ -51,7 +49,6 @@ export async function getLeaderboard(category) {
   if (!Object.keys(storage).length)
     return null
 
-  logger.debug(`Leaderboard from Postgres: ${JSON.stringify(storage, null, 2)}`);
   void redisClient.multi()
     .select(2)
     .hSet(category, storage)
