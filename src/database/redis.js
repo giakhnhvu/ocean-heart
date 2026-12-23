@@ -1,15 +1,10 @@
 import { logger } from '../shared/logger.js';
 import { createClient } from 'redis';
 
+/** @param {Number} database */
 export function createRedisClient(database) {
   const redisClient = createClient({
-    socket: {
-      host: process.env.REDIS_HOST,
-      port: Number(process.env.REDIS_PORT ?? 6379)
-    },
-    username: process.env.REDIS_USER ?? 'default',
-    password: process.env.REDIS_PASS,
-    database: database
+    url: process.env.REDIS_URL + String(database),
   });
 
   redisClient.on('ready', () =>
@@ -22,15 +17,3 @@ export function createRedisClient(database) {
 
   return redisClient;
 }
-
-export const redisClient = createClient({
-  url: process.env.REDIS_URL
-});
-
-redisClient.on('ready', () =>
-  logger.debug('Redis client ready')
-)
-
-redisClient.on('error', error =>
-  logger.error('Redis client error:', { error })
-)

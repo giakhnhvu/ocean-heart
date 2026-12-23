@@ -1,16 +1,22 @@
 import { logger } from '../shared/logger.js';
 import {
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
-  ButtonStyle
+  ButtonStyle,
+  EmbedBuilder
 } from 'discord.js';
 
+const imageOptions = { extension: 'png', size: 4096 };
+
+/**
+ * @param {import('discord.js').Message} message
+ * @param {string[]} args
+ */
 export async function avatar(message, args) {
   const targetId = args[0]?.replace(/[<@!>]/g, '');
 
   let member = targetId
-    ? message.guild?.members.cache.get(targetId)
+    ? message.guild.members.cache.get(targetId)
     : message.member;
 
   if (targetId && message.guild && !member) {
@@ -31,24 +37,22 @@ export async function avatar(message, args) {
       : message.author
   );
 
-  if (!user) return;
+  if (!user)
+    return;
 
-  let avatarType = 'global';
-  let imageType = 'avatar';
-  let lastSelected = null;
+  let profileType = 'global';
+  let assetType = 'avatar';
 
   const getImage = () => {
-    if (avatarType === 'server' && member) {
-      return imageType === 'banner'
-        ? member.bannerURL({ size: 4096, extension: 'png' })
-        ?? user.bannerURL({ size: 4096, extension: 'png' })
-        : member.avatarURL({ size: 4096, extension: 'png' })
-        ?? user.avatarURL({ size: 4096, extension: 'png' });
+    if (profileType === 'server' && member) {
+      return assetType === 'banner'
+        ? member.bannerURL(imageOptions) ?? user.bannerURL(imageOptions)
+        : member.avatarURL(imageOptions) ?? user.avatarURL(imageOptions);
     }
 
-    return imageType === 'banner'
-      ? user.bannerURL({ size: 4096, extension: 'png' })
-      : user.avatarURL({ size: 4096, extension: 'png' });
+    return assetType === 'banner'
+      ? user.bannerURL(imageOptions)
+      : user.avatarURL(imageOptions);
   };
 
   const getEmbed = () => {
@@ -62,24 +66,26 @@ export async function avatar(message, args) {
     return embed;
   };
 
-  const getButtons = () => new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId('avatar_type')
-      .setLabel(avatarType === 'global' ? 'Global' : 'Server')
-      .setStyle(
-        lastSelected === 'avatar_type'
-          ? ButtonStyle.Primary
-          : ButtonStyle.Secondary
-      ),
-    new ButtonBuilder()
-      .setCustomId('image_type')
-      .setLabel(imageType === 'avatar' ? 'Avatar' : 'Banner')
-      .setStyle(
-        lastSelected === 'image_type'
-          ? ButtonStyle.Primary
-          : ButtonStyle.Secondary
-      )
-  );
+  const getButtons = () => new ActionRowBuilder({
+    components: [
+      new ButtonBuilder()
+        .setCustomId('avatar_type')
+        .setLabel(
+          profileType === 'global'
+            ? 'Global'
+            : 'Server'
+        )
+        .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId('image_type')
+        .setLabel(
+          assetType === 'avatar'
+            ? 'Avatar'
+            : 'Banner'
+        )
+        .setStyle(ButtonStyle.Secondary)
+    ]
+  });
 
   const reply = await message.reply({
     embeds: [getEmbed()],
@@ -107,15 +113,18 @@ export async function avatar(message, args) {
       });
     }
 
-    if (interaction.customId === 'avatar_type') {
-      avatarType = avatarType === 'global' ? 'server' : 'global';
-    }
+    if (interaction.customId === 'avatar_type')
+      profileType = profileType === 'global'
+        ? 'server'
+        : 'global';
 
     if (interaction.customId === 'image_type') {
-      imageType = imageType === 'avatar' ? 'banner' : 'avatar';
+      assetType = assetType === 'avatar'
+        ? 'banner'
+        : 'avatar';
 
-      if (imageType === 'banner') {
-        if (avatarType === 'server' && member) {
+      if (assetType === 'banner') {
+        if (profileType === 'server' && member) {
           member = await member.fetch(true).catch(error => {
             logger.error('Failed to fetch member banner:', { error });
             return member;
@@ -131,19 +140,11 @@ export async function avatar(message, args) {
       }
     }
 
-    lastSelected = interaction.customId;
-
     await interaction.update({
       embeds: [getEmbed()],
       components: [getButtons()]
-    }).catch(error => {
-      logger.error('Failed to update interaction:', { error });
-    });
-  });
-
-  collector.on('end', () => {
-    void reply.edit({
-      components: []
-    }).catch(() => {});
+    }).catch(error =>
+      logger.error('Failed to avatar viewer:', { error })
+    );
   });
 }

@@ -1,9 +1,17 @@
 import { logger } from '../../shared/logger.js';
-import { redisClient } from '../../database/redis.js';
+import { createRedisClient } from '../../database/redis.js';
 import { postgresPool } from '../../database/postgres.js';
 import { ChannelType, EmbedBuilder } from 'discord.js';
 
 const triggerVoices = new Map();
+
+const voicePref = createRedisClient(0);
+const tempVoice = createRedisClient(1);
+
+void Promise.all([
+  voicePref.connect(),
+  tempVoice.connect(),
+]);
 
 export function addTriggerVoiceEntry(channelId, parentId) {
   triggerVoices.set(channelId, parentId);
@@ -23,10 +31,7 @@ export function deleteTriggerVoiceEntry(channelId) {
 
 export function setVoicePref(userId, name) {
   void Promise.all([
-    redisClient.multi()
-      .select(0)
-      .set(userId, name, { EX: 604_800 })
-      .exec()
+    voicePref.set(userId, name, { EX: 604_800 })
       .catch(error =>
         logger.error('Failed to save voice preference to Redis:', { error })
       ),
@@ -42,11 +47,7 @@ export function setVoicePref(userId, name) {
 }
 
 export async function getVoicePref(userId) {
-  const cache = await redisClient.multi()
-    .select(0)
-    .get(userId)
-    .exec()
-    .then(result => result[1])
+  const cache = await voicePref.get(userId)
     .catch(error => {
       logger.error('Failed to get voice preference from Redis:', { error });
       return null;
@@ -69,10 +70,7 @@ export async function getVoicePref(userId) {
   if (!storage)
     return null;
 
-  void redisClient.multi()
-    .select(0)
-    .set(userId, storage, { EX: 604_800 })
-    .exec()
+  void voicePref.set(userId, storage, { EX: 604_800 })
     .catch(error =>
       logger.error('Failed to save voice preference to Redis:', { error })
     )
@@ -81,21 +79,14 @@ export async function getVoicePref(userId) {
 }
 
 export function setTempVoice(channelId, userId) {
-  void redisClient.multi()
-    .select(1)
-    .set(channelId, userId)
-    .exec()
+  void tempVoice.set(channelId, userId)
     .catch(error =>
       logger.error('Failed to set temp voice state:', { error })
     );
 }
 
 export async function getTempVoice(channelId) {
-  return await redisClient.multi()
-    .select(1)
-    .get(channelId)
-    .exec()
-    .then(result => result[1])
+  return await tempVoice.get(channelId)
     .catch(error => {
       logger.error('Failed to get temp voice states:', { error });
       return null;
@@ -139,11 +130,7 @@ export async function checkTempVoiceOwnership(message) {
 }
 
 export async function getAllTempVoiceEntries() {
-  const entries = await redisClient.multi()
-    .select(1)
-    .keys('*')
-    .exec()
-    .then(result => result[1])
+  const entries = await tempVoice.keys('*')
     .catch(error => {
       logger.error('Failed to get all temp voice entries:', { error });
       return [];
@@ -153,10 +140,7 @@ export async function getAllTempVoiceEntries() {
 }
 
 export function deleteTempVoiceEntry(channelId) {
-  void redisClient.multi()
-    .select(1)
-    .del(channelId)
-    .exec()
+  void tempVoice.del(channelId)
     .catch(error =>
       logger.error('Failed to delete temp voice entry:', { error })
     );

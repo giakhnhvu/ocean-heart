@@ -12,18 +12,25 @@ import { top } from '../feature/experience/commands/top.js';
 
 const prefixes = new Set();
 
+/**
+ * @param {string} prefix
+ */
 export function addPrefix(prefix) {
   prefixes.add(prefix?.toLowerCase());
 }
 
+/**
+ * @param {string} prefix
+ */
 export function deletePrefix(prefix) {
   prefixes.delete(prefix);
 }
 
+/**
+ * @param {import('discord.js').Message} message
+ */
 export async function parser(message) {
   if (!prefixes.size) return;
-  if (message.author.bot) return;
-  if (!message.inGuild()) return;
 
   const content = message.content.trim();
   const [
@@ -39,11 +46,11 @@ export async function parser(message) {
   switch (command.toLowerCase()) {
     case 'av': case 'avatar':  await avatar(message, args);          break;
 
+    /** feat: temp voice */
     case 'b':  case 'bitrate': await bitrate(message, prefix, args); break;
     case 'i':  case 'info':    await info(message);                  break;
     case 'lm': case 'limit':   await limit(message, prefix, args);   break;
     case 'n':  case 'name':    await name(message, prefix, args);    break;
-
     case 'a':  case 'allow':
     case 'ar': case 'allowrole':
     case 'd':  case 'disallow':
@@ -55,6 +62,7 @@ export async function parser(message) {
       await permissionOverwrite(message, prefix, command, args);
       break;
 
+    /** feat: experience */
     case 't': case 'top':      await top(message);                   break;
   }
 }

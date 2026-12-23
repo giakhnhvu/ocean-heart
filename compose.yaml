@@ -1,7 +1,6 @@
 services:
   ocean-redis:
     image: redis:8-trixie
-    container_name: ocean-redis
     restart: unless-stopped
     command: ["redis-server", "/etc/redis/redis.conf"]
     volumes:
@@ -17,12 +16,11 @@ services:
       retries: 5
       start_period: 5s
     networks:
-      - ocean-backend
+      - backend-internal
 
 
   ocean-postgres:
     image: postgres:18-trixie
-    container_name: ocean-postgres
     restart: unless-stopped
     command:
       - postgres
@@ -45,11 +43,10 @@ services:
       retries: 5
       start_period: 10s
     networks:
-      - ocean-backend
+      - backend-internal
 
   ocean-app:
     image: ghcr.io/giakhnhvu/ocean-heart:${IMAGE_TAG:-latest}
-    container_name: ocean-app
     env_file: ./app.env
     restart: unless-stopped
     depends_on:
@@ -61,15 +58,15 @@ services:
       - ./config:/app/config
       - ./logs:/app/logs
     networks:
-      - ocean-backend
+      - backend-internal
 
 volumes:
   redis_data:
   postgres_data:
 
 networks:
-  ocean-backend:
-    name: ocean-backend
+  backend-internal:
+    name: backend-internal
     driver: bridge
     ipam:
       config:

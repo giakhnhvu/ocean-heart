@@ -1,8 +1,12 @@
 import { logger } from '../../shared/logger.js';
-import { redisClient } from '../../database/redis.js';
+import { createRedisClient } from '../../database/redis.js';
 import { postgresPool } from '../../database/postgres.js';
 
 const exp = new Map();
+
+const redis = createRedisClient(2);
+
+void redis.connect();
 
 export function addExpEntry(userId, category) {
   if (!exp.has(userId))
@@ -19,11 +23,7 @@ export function getAllExpEntry() {
 }
 
 export async function getLeaderboard(category) {
-  const cache = await redisClient.multi()
-    .select(2)
-    .hGetAll(category)
-    .exec()
-    .then(result => result[1])
+  const cache = await redis.hGetAll(category)
     .catch(error => {
       logger.error('Failed to get leaderboard from Redis:', { error });
       return {};
@@ -49,11 +49,7 @@ export async function getLeaderboard(category) {
   if (!Object.keys(storage).length)
     return null
 
-  void redisClient.multi()
-    .select(2)
-    .hSet(category, storage)
-    .expire(category, 300)
-    .exec()
+  void redis.hSet(category, storage)
     .catch(error =>
       logger.error('Failed to save leaderboard to Redis:', { error }),
     );
