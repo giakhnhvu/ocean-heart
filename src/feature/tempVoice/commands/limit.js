@@ -31,7 +31,7 @@ export async function limit(message, prefix, args) {
     return;
   }
 
-  await message.reply({ embeds: [
+  void message.reply({ embeds: [
     new EmbedBuilder()
       .setDescription(`> Đã đổi giới hạn phòng thành: **${newLimit}**`)
       .setColor(0x5CFF5C)

@@ -37,7 +37,7 @@ export async function createTempVoice(voiceState) {
     return;
   }
 
-  setTempVoice(channel.id, voiceState.member.id);
+  void setTempVoice(channel.id, voiceState.member.id);
 
   try {
     await voiceState.member.voice.setChannel(channel.id);
@@ -53,5 +53,5 @@ export async function createTempVoice(voiceState) {
     return;
   }
 
-  deleteTempVoiceEntry(channel.id);
+  void deleteTempVoiceEntry(channel.id);
 }

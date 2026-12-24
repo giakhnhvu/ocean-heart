@@ -8,5 +8,5 @@ export async function handleTempVoiceChannelDelete(channel) {
   if (channel.type !== ChannelType.GuildVoice) return;
 
   deleteTriggerVoiceEntry(channel.id);
-  deleteTempVoiceEntry(channel.id);
+  await deleteTempVoiceEntry(channel.id);
 }

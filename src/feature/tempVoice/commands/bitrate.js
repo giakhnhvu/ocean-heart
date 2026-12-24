@@ -31,7 +31,7 @@ export async function bitrate(message, prefix, args) {
     return;
   }
 
-  await message.reply({ embeds: [
+  void message.reply({ embeds: [
     new EmbedBuilder()
       .setDescription(`> Đã đổi bitrate thành: **${newBitrate}** kbps.`)
       .setColor(0x5CFF5C)

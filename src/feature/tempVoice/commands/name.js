@@ -33,11 +33,12 @@ export async function name(message, prefix, args) {
     return;
   }
 
-  setVoicePref(message.author.id, newName)
-
-  void message.reply({ embeds: [
-    new EmbedBuilder()
-      .setDescription(`> Đã đổi tên phòng thành: **${newName}**.`)
-      .setColor(0x5CFF5C)
-  ]}).catch(error => logger.error('Failed to send message', { error }));
+  void Promise.all([
+    setVoicePref(message.author.id, newName),
+    message.reply({ embeds: [
+      new EmbedBuilder()
+        .setDescription(`> Đã đổi tên phòng thành: **${newName}**.`)
+        .setColor(0x5CFF5C)
+    ]}).catch(error => logger.error('Failed to send message', { error }))
+  ]);
 }

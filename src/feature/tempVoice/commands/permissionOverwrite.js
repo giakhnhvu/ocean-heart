@@ -70,7 +70,7 @@ export async function permissionOverwrite(message, prefix, command, args) {
     return;
   }
 
-  await message.reply({ embeds: [
+  void message.reply({ embeds: [
     new EmbedBuilder()
       .setDescription(
         '> Đã ' + (

@@ -28,7 +28,7 @@ export async function info(message) {
     PermissionFlagsBits.SendMessagesInThreads
   ].some(permission => everyone?.deny.has(permission));
 
-  await message.reply({ embeds: [
+  void message.reply({ embeds: [
     new EmbedBuilder()
       .setDescription([
         '## **Thông tin phòng**',
