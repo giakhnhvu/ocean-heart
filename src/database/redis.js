@@ -1,7 +1,6 @@
 import { logger } from '../shared/logger.js';
 import { createClient } from 'redis';
 
-/** @param {Number} database */
 export function createRedisClient(database) {
   const redisClient = createClient({
     url: process.env.REDIS_URL + String(database),

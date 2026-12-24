@@ -5,14 +5,6 @@ import { ChannelType, EmbedBuilder } from 'discord.js';
 
 const triggerVoices = new Map();
 
-const voicePref = createRedisClient(0);
-const tempVoice = createRedisClient(1);
-
-void Promise.all([
-  voicePref.connect(),
-  tempVoice.connect(),
-]);
-
 export function addTriggerVoiceEntry(channelId, parentId) {
   triggerVoices.set(channelId, parentId);
 }
@@ -29,25 +21,25 @@ export function deleteTriggerVoiceEntry(channelId) {
   triggerVoices.delete(channelId);
 }
 
-export function setVoicePref(userId, name) {
-  void Promise.all([
-    voicePref.set(userId, name, { EX: 604_800 })
-      .catch(error =>
-        logger.error('Failed to save voice preference to Redis:', { error })
-      ),
+const TEMP_VOICE_CACHE = createRedisClient(0);
+void TEMP_VOICE_CACHE.connect();
+
+export async function setVoicePref(userId, name) {
+  await Promise.all([
+    TEMP_VOICE_CACHE.set(`voicePref:${userId}`, name, { EX: 604_800 })
+      .catch(error => logger.error('Failed to save voice preference to Redis:', {error})),
     postgresPool.query(`
-      INSERT INTO voice_prefs ( user_id, name )
-      VALUES                  ( $1, $2 )
-      ON CONFLICT             ( user_id )
-      DO UPDATE SET name = EXCLUDED.name;
-    `, [ userId, name ]).catch(error =>
-      logger.error('Failed to save voice preference to Postgres:', { error })
-    )
+        INSERT INTO voice_prefs ( user_id, name )
+        VALUES                  ( $1, $2 )
+        ON CONFLICT             ( user_id )
+            DO UPDATE SET name = EXCLUDED.name;
+    `, [ userId, name ])
+      .catch(error => logger.error('Failed to save voice preference to Postgres:', {error}))
   ]);
 }
 
 export async function getVoicePref(userId) {
-  const cache = await voicePref.get(userId)
+  const cache = await TEMP_VOICE_CACHE.get(`voicePref:${userId}`)
     .catch(error => {
       logger.error('Failed to get voice preference from Redis:', { error });
       return null;
@@ -56,6 +48,7 @@ export async function getVoicePref(userId) {
   if (cache)
     return cache;
 
+  /** @type {String} */
   const storage = await postgresPool.query(`
     SELECT name
     FROM voice_prefs
@@ -70,27 +63,39 @@ export async function getVoicePref(userId) {
   if (!storage)
     return null;
 
-  void voicePref.set(userId, storage, { EX: 604_800 })
-    .catch(error =>
-      logger.error('Failed to save voice preference to Redis:', { error })
-    )
+  void TEMP_VOICE_CACHE.set(`voicePref:${userId}`, storage, { EX: 604_800 })
+    .catch(error => logger.error('Failed to save voice preference to Redis:', { error }));
 
   return storage;
 }
 
-export function setTempVoice(channelId, userId) {
-  void tempVoice.set(channelId, userId)
-    .catch(error =>
-      logger.error('Failed to set temp voice state:', { error })
-    );
+export async function setTempVoice(channelId, userId) {
+  await TEMP_VOICE_CACHE.set(`tempVoice:${channelId}`, userId)
+    .catch(error => logger.error('Failed to save temp voice to Redis:', { error }));
 }
 
 export async function getTempVoice(channelId) {
-  return await tempVoice.get(channelId)
+  return await TEMP_VOICE_CACHE.get(`tempVoice:${channelId}`)
     .catch(error => {
-      logger.error('Failed to get temp voice states:', { error });
+      logger.error('Failed to get temp voice from Redis:', {error});
       return null;
     });
+}
+
+export async function getAllTempVoiceEntries() {
+  const keys = new Set();
+
+  for await (/** @type {string} */ const entry of TEMP_VOICE_CACHE.scanIterator({
+    MATCH: 'tempVoice:*'
+  }))
+    keys.add(entry.split(':')[1]);
+
+  return new Set(keys);
+}
+
+export async function deleteTempVoiceEntry(channelId) {
+  await TEMP_VOICE_CACHE.del(`tempVoice:${channelId}`)
+    .catch(error => logger.error('Failed to delete temp voice entry from Redis:', {error}));
 }
 
 async function isInTempVoice(message) {
@@ -127,21 +132,4 @@ export async function checkTempVoiceOwnership(message) {
     return void isTempVoiceOwner(message);
 
   return channel;
-}
-
-export async function getAllTempVoiceEntries() {
-  const entries = await tempVoice.keys('*')
-    .catch(error => {
-      logger.error('Failed to get all temp voice entries:', { error });
-      return [];
-    });
-
-  return new Set(entries);
-}
-
-export function deleteTempVoiceEntry(channelId) {
-  void tempVoice.del(channelId)
-    .catch(error =>
-      logger.error('Failed to delete temp voice entry:', { error })
-    );
 }

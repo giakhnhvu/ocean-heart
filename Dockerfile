@@ -1,10 +1,15 @@
-FROM node:26-trixie
+FROM node:26-trixie AS build
 
 WORKDIR /app
 
 COPY package*.json ./
 RUN npm ci --omit=dev
 
+FROM node:26-trixie AS run
+
+WORKDIR /app
+
+COPY --from=build /app/node_modules ./node_modules
 COPY ./src/ ./src
 
 USER node
