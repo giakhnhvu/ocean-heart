@@ -38,10 +38,12 @@ function calculateExp(category) {
 
 export async function flush() {
   const exp = getAllExpEntry();
-  if (stopFlush || exp.size === 0)
-    return setTimeout(async () =>
-      await flush()
-    , flushInterval);
+  if (stopFlush || exp.size === 0) {
+    setTimeout(async () =>
+        await flush()
+      , flushInterval);
+    return;
+  }
 
   const users = [];
   const chats = [];

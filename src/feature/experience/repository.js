@@ -56,3 +56,27 @@ export async function getLeaderboard(category) {
 
   return storage;
 }
+
+export async function getExp(userId) {
+  const key = `exp:${userId}`;
+  const cache = await redis.hGetAll(key).catch(error => {
+    logger.error('Failed to get experience from Redis:', { error });
+    return {};
+  });
+
+  if (Object.keys(cache).length)
+    return cache;
+
+  const storage = await postgresPool.query(`
+    SELECT chat, voice
+    FROM stats
+    WHERE user_id = $1
+  `, [userId])
+    .then(result => result.rows[0] ?? { chat: 0, voice: 0 });
+
+  void redis.hSet(key, storage)
+    .then(() => redis.expire(key, 300))
+    .catch(error => logger.error('Failed to cache experience in Redis:', { error }));
+
+  return storage;
+}
