@@ -1,5 +1,5 @@
 import { removeReactEntry } from '../cache.js';
 
-export function handleAutoReactChannelDelete(channel) {
+export function autoReactCD(channel) {
   removeReactEntry(channel.id);
 }

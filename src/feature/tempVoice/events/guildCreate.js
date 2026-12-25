@@ -6,7 +6,7 @@ import {
 } from '../repository.js';
 import { ChannelType } from 'discord.js';
 
-export async function handleTempVoiceGuildCreate(guild) {
+export async function tempVoiceGC(guild) {
   const voiceChannels = new Set(
     guild.channels.cache
       .filter(channel => channel.type === ChannelType.GuildVoice)

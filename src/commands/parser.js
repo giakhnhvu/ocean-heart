@@ -9,6 +9,7 @@ import { name } from '../feature/tempVoice/commands/name.js';
 import { permissionOverwrite } from '../feature/tempVoice/commands/permissionOverwrite.js';
 
 import { top } from '../feature/experience/commands/top.js';
+import { cacao } from '../feature/valentine/commands/cacao.js';
 
 const prefixes = new Set();
 
@@ -64,5 +65,8 @@ export async function parser(message) {
 
     /** feat: experience */
     case 't': case 'top':      await top(message);                   break;
+
+    /** feat: valentine */
+    case 'cacao':              await cacao(message);                  break;
   }
 }

@@ -1,7 +1,7 @@
-import { handleAutoReactChannelDelete } from '../../feature/autoReact/events/channelDelete.js';
-import { handleTempVoiceChannelDelete } from '../../feature/tempVoice/events/channelDelete.js';
+import { autoReactCD } from '../../feature/autoReact/events/channelDelete.js';
+import { tempVoiceCD } from '../../feature/tempVoice/events/channelDelete.js';
 
 export async function channelDelete(channel) {
-  handleAutoReactChannelDelete(channel);
-  await handleTempVoiceChannelDelete(channel);
+  autoReactCD(channel);
+  await tempVoiceCD(channel);
 }

@@ -1,7 +1,7 @@
-import { ExpGuildCreate } from '../../feature/experience/events/guildCreate.js';
-import { handleTempVoiceGuildCreate } from '../../feature/tempVoice/events/guildCreate.js';
+import { expGC } from '../../feature/experience/events/guildCreate.js';
+import { tempVoiceGC } from '../../feature/tempVoice/events/guildCreate.js';
 
 export async function guildCreate(guild) {
-  ExpGuildCreate(guild);
-  void handleTempVoiceGuildCreate(guild);
+  expGC(guild);
+  void tempVoiceGC(guild);
 }
