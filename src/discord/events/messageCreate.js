@@ -14,6 +14,6 @@ export function messageCreate(message) {
   ) return;
 
   void expMC(message);
-  void valentineMC(message);
+  // void valentineMC(message);
   void parser(message);
 }
